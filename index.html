@@ -1094,7 +1094,8 @@ html.checking .app{visibility:hidden}
 .measure.simple.film:not(.zz) .bud.over .ll{fill:#fff} .measure.simple.film:not(.zz) .bud.bk.over .ll{fill:#57207a}
 /* the bucket: what runs over is named under it */
 .measure.simple.film:not(.zz) .bud.fo .ll.no:not([data-on]){opacity:0}
-.measure.simple.film .bud .lov{font-family:"Instrument Serif","Times New Roman",serif;font-size:12.5px;font-weight:400;text-transform:none;letter-spacing:0;fill:#fff;paint-order:stroke;stroke:#5a2a4a55;stroke-width:2.2px;stroke-linejoin:round;pointer-events:none}
+.measure.simple.film .bud .lov{font-family:"Instrument Serif","Times New Roman",serif;font-size:12.5px;font-weight:400;text-transform:none;letter-spacing:0;fill:#fff;paint-order:stroke;stroke:#5a2a4a55;stroke-width:2.2px;stroke-linejoin:round;pointer-events:none;transition:opacity .45s}
+.measure.simple.film .bud .lov.no{opacity:0} .measure.simple.film .bud.bk .ll.no{transition:none}   /* nothing is written on a bucket that is still empty, and nothing is said to run over before it does */
 .measure.simple.film:not(.zz) > .reveal,.measure.simple.film:not(.zz) > .reveal.kD,.measure.simple.film:not(.zz) > .reveal.kT,.measure.simple.film:not(.zz) > .reveal.kE,.measure.simple.film:not(.zz) > .reveal.kB{background:linear-gradient(180deg,#3a82ca 0,#7fbbe9 100%)}
 /* The control panel of the center wall is a ghost until the pointer is over it or it is touched: frosted glass with only its name, so the view
    stays whole. It folds to a small tab with the button in its corner; the tab opens while the pointer is over it, and a tap unfolds it for good. */
@@ -2392,7 +2393,7 @@ function budBubHTML(i){
   var free = Math.max(0, q.left0);
   return '<div class="bcol q"><button type="button" class="ph q bud' + (FIG === "bucket" ? " bk" : "") + (q.over ? " over" : q.full ? " max" : "") + (MD.focus ? " fo" : "") + '" style="--i:' + i + '" data-bud aria-label="The developer’s offer to the community, ' + money(tot) + ' upfront. ' + parts.filter(function(p){ return p[2] > 0; }).map(function(p){ return p[1] + " takes " + money(p[2]); }).join(", ") + '. ' + (q.over ? "The choices ask for more than the offer." : money(free) + " is left to allocate.") + '">' +
     '<span class="bfig"><span class="bslot"></span><svg viewBox="-112 -112 224 224" aria-hidden="true"><defs><clipPath id="bclip"><circle r="100"/></clipPath><linearGradient id="bl" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="-100"><stop offset="0" stop-color="#ed80eb"/><stop offset="1" stop-color="#bdadfc"/></linearGradient></defs>' +
-    (FIG === "bucket" ? '<g class="bbg"></g>' + labs + (q.left0 < 0 ? '<text class="lov" y="' + (BK.yb + BK.eb + 25) + '" text-anchor="middle">' + money(-q.left0) + ' over the offer</text>' : '') : '<g class="bbg"><g clip-path="url(#bclip)">' + bands + '</g><circle class="bgl0" r="100"/></g>' + labs) + '</svg></span></button></div>';
+    (FIG === "bucket" ? '<g class="bbg"></g>' + labs + (q.left0 < 0 ? '<text class="lov' + (lovOn() ? '' : ' no') + '" y="' + (BK.yb + BK.eb + 25) + '" text-anchor="middle">' + money(-q.left0) + ' over the offer</text>' : '') : '<g class="bbg"><g clip-path="url(#bclip)">' + bands + '</g><circle class="bgl0" r="100"/></g>' + labs) + '</svg></span></button></div>';
 }
 // ---------- the body of the bubble, drawn live ----------
 // A drop of glass, lit from the upper left and seen from a little above, so the level of what is in it shows as a surface. It is drawn by the
@@ -2477,6 +2478,8 @@ function bkH(c){   // the level, from -1 to 1, under which the bucket's face hol
 }
 function labGeoB(lo, hi, chars){ var mid = (lo + hi) / 2, th = Math.abs(bkY(hi) - bkY(lo)), chord = 2 * bkR(mid) - 14; return {y:bkY(mid) + bkE(mid) * .8 + 3, mode:th >= 12.5 && chord >= chars * 5.9 + 18 ? 2 : th >= 10.5 && chord >= 44 ? 1 : 0}; }
 function layGeo(lo, hi, tilt, chars){ return FIG === "bucket" ? labGeoB(lo, hi, chars) : labGeo(lo, hi, tilt, chars); }
+function lovOn(){ return BLOB.ctx ? (BLOB.oa || 0) > .012 : !!BLOB.tried; }   // it is said to run over once it does (and at once where the bucket cannot be drawn live)
+function lovSet(){ var c = BLOB.c, bud = c && c.closest(".bud"), lv = bud && bud.querySelector(".lov"); if (lv && lv.classList.contains("no") === lovOn()) lv.classList.toggle("no", !lovOn()); }
 function bucketDraw(){
   var c = BLOB.c, x = BLOB.ctx, b = BLOB.b, px = c.width, s = px / 256, t = BLOB.still ? 2.4 : (performance.now() - BLOB.t00) / 1000, ca = BLOB.ca || [.95, .72, .6], cb = BLOB.cb || [.73, .65, .93], night = BLOB.night, k, g, TAU = 6.2832;
   function col(h, a, w){ var u = Math.max(0, Math.min(1, (h + .95) / 1.9)), u2 = u * u * (3 - 2 * u); return "rgba(" + [0, 1, 2].map(function(i){ var v = ca[i] + (cb[i] - ca[i]) * u2; return Math.round((v + (1 - v) * (w || 0)) * 255); }).join(",") + "," + a + ")"; }
@@ -2538,6 +2541,7 @@ function blobWords(){   // the words ride on their layers
   var c = BLOB.c, bud = c && c.closest(".bud"); if (!bud) return; var b = BLOB.b;
   [].forEach.call(bud.querySelectorAll(".ll"), function(el){ var k = +el.getAttribute("data-k"), g = layGeo(k ? b[k - 1] : -1, b[k], BTILT, +el.getAttribute("data-n")), cls = "ll " + el.className.baseVal.split(" ")[1] + (g.mode === 2 ? "" : g.mode === 1 ? " am" : " no");
     el.setAttribute("y", g.y.toFixed(1)); if (el.className.baseVal !== cls) el.className.baseVal = cls; });
+  lovSet();
 }
 function blobTick(){
   BLOB.raf = 0; var c = BLOB.c; if (!c || BLOB.dead || !c.isConnected || document.hidden) return;
@@ -2546,7 +2550,7 @@ function blobTick(){
   if (BLOB.bT) for (k = 0; k < 4; k++){ BLOB.bv[k] += (-(BLOB.b[k] - BLOB.bT[k]) * 34 - BLOB.bv[k] * 7.4) * dt; BLOB.b[k] = Math.max(k ? BLOB.b[k - 1] : -1, Math.min(1, BLOB.b[k] + BLOB.bv[k] * dt));   // a soft spring: the level goes a little past its mark and comes back
     if (Math.abs(BLOB.bv[k]) > .004 || Math.abs(BLOB.b[k] - BLOB.bT[k]) > .002) rest = false; }
   BLOB.ov += (BLOB.ovT - BLOB.ov) * Math.min(1, dt * 4); BLOB.sl += (0 - BLOB.sl) * Math.min(1, dt * 1.6);
-  BLOB.oa = (BLOB.oa || 0) + ((BLOB.oaT || 0) - (BLOB.oa || 0)) * Math.min(1, dt * (BLOB.oaT ? 1.5 : 3));   // how much runs over: it comes slower than it stops
+  var oT = BLOB.b[3] > .93 ? BLOB.oaT || 0 : 0; BLOB.oa = (BLOB.oa || 0) + (oT - (BLOB.oa || 0)) * Math.min(1, dt * (oT ? 1.5 : 3)); lovSet();   // how much runs over: nothing until the liquid has come to the rim, and it comes slower than it stops
   var fT = MD.focus ? 1 : 0; if (MD.focus) BLOB.fi = "DTEB".indexOf(MD.focus); BLOB.fa = (BLOB.fa || 0) + (fT - (BLOB.fa || 0)) * Math.min(1, dt * 7); if (Math.abs(fT - BLOB.fa) > .01) rest = false;
   if (!rest || now - (BLOB.drawn || 0) > 30){ blobDraw(); if (!rest || !BLOB.set){ blobWords(); ribDraw(); } BLOB.set = rest; }   // at rest it still breathes, at half the rate
   if (now - (BLOB.ribT || 0) > 450){ BLOB.ribT = now; ribDraw(); }   // the landscape may have come, or turned, since
@@ -3856,7 +3860,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261208-224212";
+var BUILD = "20261208-225218";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
