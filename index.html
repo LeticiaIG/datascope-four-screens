@@ -232,7 +232,7 @@ body.dark{background:var(--bg)}
 .padd:hover{background:var(--ink)} .padd:active{transform:scale(.94)}
 .pback{white-space:nowrap} .omini .bl.sub{font-weight:600}
 .budget .omini{gap:.6rem} .budget .omini .bar{width:7rem} .budget .omini .bl{white-space:nowrap}
-.opt.no > span{opacity:.55} .opt.no input{cursor:not-allowed} .opt.no .sub{color:var(--over);font-weight:600}
+.opt.no > span{opacity:.55} .opt.no input{cursor:not-allowed} .opt.no .sub{color:var(--over);font-weight:600} .opt.ovr .sub{color:var(--over);font-weight:600}
 .opt .val{color:var(--muted)} .opt input:checked + span .val{color:var(--ink)}
 .exnote{margin:0;font-size:.78rem !important;font-weight:600 !important;color:var(--muted);letter-spacing:0 !important}
 .sc.no,.sm.no{opacity:.45} .sc.no input,.sm.no input{cursor:not-allowed}
@@ -1091,7 +1091,10 @@ html.checking .app{visibility:hidden}
 .measure.simple.film:not(.zz) .trow .ft span{font-weight:400;font-size:1.06rem}
 .measure.simple.film:not(.zz) .tsay,.measure.simple.film:not(.zz) .tfoot,.measure.simple.film:not(.zz) .fno{font-weight:400}
 .measure.simple.film:not(.zz) .bud .ll,.measure.simple.film:not(.zz) .bud .ll.kB{font-family:"Instrument Serif","Times New Roman",serif;font-size:12px;font-weight:400;fill:#57207a}
-.measure.simple.film:not(.zz) .bud.over .ll{fill:#fff}
+.measure.simple.film:not(.zz) .bud.over .ll{fill:#fff} .measure.simple.film:not(.zz) .bud.bk.over .ll{fill:#57207a}
+/* the bucket: what runs over is named under it */
+.measure.simple.film:not(.zz) .bud.fo .ll.no:not([data-on]){opacity:0}
+.measure.simple.film .bud .lov{font-family:"Instrument Serif","Times New Roman",serif;font-size:12.5px;font-weight:400;text-transform:none;letter-spacing:0;fill:#fff;paint-order:stroke;stroke:#5a2a4a55;stroke-width:2.2px;stroke-linejoin:round;pointer-events:none}
 .measure.simple.film:not(.zz) > .reveal,.measure.simple.film:not(.zz) > .reveal.kD,.measure.simple.film:not(.zz) > .reveal.kT,.measure.simple.film:not(.zz) > .reveal.kE,.measure.simple.film:not(.zz) > .reveal.kB{background:linear-gradient(180deg,#3a82ca 0,#7fbbe9 100%)}
 /* The control panel of the center wall is a ghost until the pointer is over it or it is touched: frosted glass with only its name, so the view
    stays whole. It folds to a small tab with the button in its corner; the tab opens while the pointer is over it, and a tap unfolds it for good. */
@@ -1107,7 +1110,7 @@ html:not(.fkey) .stage[data-view="axo"] .akey:not(:hover):not(:has(:focus-visibl
 @media (prefers-reduced-motion: reduce){ .stage[data-view="axo"] .akey,.stage[data-view="axo"] .akey > *{transition:none} }
 /* the bubble lets the landscape through while nobody is at it */
 .measure.simple.film:not(.zz) .bud .bfig{transition:opacity .45s ease}
-.measure.simple.film:not(.zz):not(.open) .bud:not(:hover):not(:focus-visible) .bfig{opacity:.62}
+.measure.simple.film:not(.zz):not(.open) .bud:not(:hover):not(:focus-visible) .bfig{opacity:.62} .measure.simple.film:not(.zz):not(.open) .bud.bk.over:not(:hover):not(:focus-visible) .bfig{opacity:.9}   /* a bucket that runs over is not left faint */
 /* the film: nothing of the page's own chrome, no pointer, the narration under the picture */
 .filming .top,.filming .akey,.filming .stage[data-view="axo"] .zoomc,.filming .tour{display:none !important} .filming .measure.simple.film{padding-bottom:7.6rem} .filming,.filming *{cursor:none !important} .filming .fstart,.filming .fstart *{cursor:pointer !important}
 .fsub{position:fixed;left:0;right:0;bottom:5.4vh;z-index:200;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -1931,7 +1934,7 @@ function editorHTML(bare){
     '<h2>' + P.title + '</h2><p>' + P.lead + '</p>' +
     P.opts.map(function(op){ var c = op[0], on = P.multi ? ST.b[c] : ST[P.key] === c, sh = on ? [0, 0] : shortOf(c), no = !!(sh[0] || sh[1]), en = ENERGY[c];
       var val = c.charAt(0) === "E" ? (en ? "takes what is left" : "no extra cost") : priceWords(price(c), "/yr");
-      return '<label class="opt' + (no ? " no" : "") + '"><input type="' + (P.multi ? "checkbox" : "radio") + '" name="opt" id="opt-' + c + '" value="' + c + '"' + (on ? " checked" : "") + (no ? " disabled" : "") + '><span><span class="code">' + c + '</span><span class="nm">' + op[1] + '</span><span class="sub">' + (no ? "Does not fit the budget: " + shortWords(sh) + "." : op[2]) + '</span><span class="end"><span class="val">' + val + '</span><span class="dot"></span></span></span></label>'; }).join("") +
+      return '<label class="opt' + (no ? " ovr" : "") + '"><input type="' + (P.multi ? "checkbox" : "radio") + '" name="opt" id="opt-' + c + '" value="' + c + '"' + (on ? " checked" : "") + '><span><span class="code">' + c + '</span><span class="nm">' + op[1] + '</span><span class="sub">' + (no ? "Over the offer if chosen: " + shortWords(sh) + "." : op[2]) + '</span><span class="end"><span class="val">' + val + '</span><span class="dot"></span></span></span></label>'; }).join("") +
     '<p class="exnote">' + (ST.ch === "energy" ? "Energy takes what the other choices leave of the upfront budget." : "Example prices, not the developer’s.") + '</p>' + ownHTML() +
     '</div>' + pricerHTML() + '<div class="budget" aria-live="polite">' + ominiHTML() + '</div>' +
     '<div class="zoomc"><button type="button" data-zoom="out" aria-label="Zoom out">−</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="reset" aria-label="Reset the map view">⤢</button>' + (geoOK() ? '<span class="seg" role="group" aria-label="Ground"><button type="button" data-base="map" aria-pressed="' + (GEO.base === "map") + '">Map</button><button type="button" data-base="satellite" aria-pressed="' + (GEO.base !== "map") + '">Aerial</button></span>' + micBtn("cmd") + (S().open ? '<button type="button" class="mic spk' + (AXO.on ? " on" : "") + '" data-snd="' + (AXO.on ? "off" : "on") + '" aria-pressed="' + !!AXO.on + '" aria-label="Listen to the plant from the “You” pin" title="Listen to the plant from where “You” stands: drag the pin and the sound follows">' + SPKSVG + '</button>' : '') : '') + '</div>' +
@@ -2377,19 +2380,19 @@ function labGeo(lo, hi, tilt, chars){   // where a layer's words sit and how muc
 }
 function budBubHTML(i){
   var q = budState(), tot = q.b[0] || 1, parts = budParts(), cum = 0, B = [], motion = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches), nowT = Date.now(), sq = MD.seq;
-  parts.forEach(function(p){ cum += Math.max(0, p[2]) / tot; B.push(segH(Math.min(1, cum))); });
+  parts.forEach(function(p){ cum += Math.max(0, p[2]) / tot; B.push((FIG === "bucket" ? bkH : segH)(Math.min(1, cum))); });
   var key = tot + "|" + parts.map(function(p){ return p[2]; }).join("|") + (q.over ? "!" : "");
   var ck = chosen(ST).join(" ");
   if (!sq || sq.key !== key){ var last = sq && sq.tot === tot && sq.ck !== ck && performance.now() > 4000 ? parts.map(function(p, k){ var d = r2(p[2] - sq.parts[k][2]); return d ? [p[1].toLowerCase(), d] : null; }).filter(function(x){ return x; }) : [];   // what the last choice moved, and from where
-    MD.seq = sq = {key:key, ck:ck, tot:tot, parts:parts, B:B, over:q.over, last:last.length ? last : sq && sq.tot === tot ? sq.last : [], t0:!motion ? 0 : nowT + (MD.rev && nowT - MD.rev.t0 < 3000 ? 3100 - (nowT - MD.rev.t0) : sq ? 200 : 700)}; }   // it moves once the card of that choice has gone
+    MD.seq = sq = {key:key, ck:ck, tot:tot, parts:parts, B:B, over:q.over, ovr:q.left0 < 0 ? Math.min(1, -q.left0 / tot) : 0, last:last.length ? last : sq && sq.tot === tot ? sq.last : [], t0:!motion ? 0 : nowT + (MD.rev && nowT - MD.rev.t0 < 3000 ? 3100 - (nowT - MD.rev.t0) : sq ? 200 : 700)}; }   // it moves once the card of that choice has gone
   var bands = "", labs = "", lo = -1;
-  parts.forEach(function(p, k){ var hi = B[k], g = labGeo(lo, hi, 0, (p[1] + " " + money(p[2])).length);
+  parts.forEach(function(p, k){ var hi = B[k], g = layGeo(lo, hi, 0, (p[1] + " " + money(p[2])).length);
     if (hi - lo > .001) bands += '<rect x="-100" width="200" y="' + (-100 * hi).toFixed(1) + '" height="' + (100 * (hi - lo)).toFixed(1) + '" fill="url(#bl)" stroke="#fff" stroke-opacity=".5" stroke-width=".6"/>';
     labs += '<text class="ll k' + p[0] + (g.mode === 2 ? "" : g.mode === 1 ? " am" : " no") + '" data-k="' + k + '"' + (MD.focus === p[0] ? ' data-on="1"' : '') + ' data-n="' + (p[1] + " " + money(p[2])).length + '" y="' + g.y.toFixed(1) + '" text-anchor="middle"><tspan class="ln">' + p[1] + ' </tspan>' + money(p[2]) + '</text>'; lo = hi; });
   var free = Math.max(0, q.left0);
-  return '<div class="bcol q"><button type="button" class="ph q bud' + (q.over ? " over" : q.full ? " max" : "") + (MD.focus ? " fo" : "") + '" style="--i:' + i + '" data-bud aria-label="The developer’s offer to the community, ' + money(tot) + ' upfront. ' + parts.filter(function(p){ return p[2] > 0; }).map(function(p){ return p[1] + " takes " + money(p[2]); }).join(", ") + '. ' + (q.over ? "The choices ask for more than the offer." : money(free) + " is left to allocate.") + '">' +
+  return '<div class="bcol q"><button type="button" class="ph q bud' + (FIG === "bucket" ? " bk" : "") + (q.over ? " over" : q.full ? " max" : "") + (MD.focus ? " fo" : "") + '" style="--i:' + i + '" data-bud aria-label="The developer’s offer to the community, ' + money(tot) + ' upfront. ' + parts.filter(function(p){ return p[2] > 0; }).map(function(p){ return p[1] + " takes " + money(p[2]); }).join(", ") + '. ' + (q.over ? "The choices ask for more than the offer." : money(free) + " is left to allocate.") + '">' +
     '<span class="bfig"><span class="bslot"></span><svg viewBox="-112 -112 224 224" aria-hidden="true"><defs><clipPath id="bclip"><circle r="100"/></clipPath><linearGradient id="bl" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="-100"><stop offset="0" stop-color="#ed80eb"/><stop offset="1" stop-color="#bdadfc"/></linearGradient></defs>' +
-    '<g class="bbg"><g clip-path="url(#bclip)">' + bands + '</g><circle class="bgl0" r="100"/></g>' + labs + '</svg></span></button></div>';
+    (FIG === "bucket" ? '<g class="bbg"></g>' + labs + (q.left0 < 0 ? '<text class="lov" y="' + (BK.yb + BK.eb + 25) + '" text-anchor="middle">' + money(-q.left0) + ' over the offer</text>' : '') : '<g class="bbg"><g clip-path="url(#bclip)">' + bands + '</g><circle class="bgl0" r="100"/></g>' + labs) + '</svg></span></button></div>';
 }
 // ---------- the body of the bubble, drawn live ----------
 // A drop of glass, lit from the upper left and seen from a little above, so the level of what is in it shows as a surface. It is drawn by the
@@ -2445,6 +2448,7 @@ var BFS = ["#ifdef GL_FRAGMENT_PRECISION_HIGH", "precision highp float;", "#else
   " gl_FragColor=vec4(col,a);",
   "}"].join("\n");
 function blobInit(){
+  if (FIG === "bucket"){ if (!BLOB.tried){ BLOB.tried = true; var cb = document.createElement("canvas"); cb.className = "bgl"; cb.setAttribute("aria-hidden", "true"); BLOB.ctx = cb.getContext("2d"); if (BLOB.ctx){ BLOB.c = cb; BLOB.t00 = performance.now(); } } return !!BLOB.ctx; }   // the bucket is drawn in two dimensions
   if (BLOB.tried) return !!BLOB.gl && !BLOB.dead; BLOB.tried = true;
   var c = document.createElement("canvas"), gl = null; c.className = "bgl"; c.setAttribute("aria-hidden", "true");
   try { gl = c.getContext("webgl", {alpha:true, premultipliedAlpha:true, antialias:false, depth:false, stencil:false}); } catch(e){}
@@ -2459,7 +2463,72 @@ function blobInit(){
   BLOB.c = c; BLOB.gl = gl; BLOB.t00 = performance.now(); return true;
 }
 function blobAim(){ var s = MD.seq; return !s || (s.t0 && Date.now() < s.t0) ? null : s; }   // while the card of a choice is up, it stays as it was
+// ---------- the offer as a bucket ----------
+// The same money as the bubble, in a vessel that can be seen to be full. The choices fill it in layers from the bottom, in the same colors; what they ask
+// beyond the offer does not fit, and runs over the rim. ?fig=bubble in the address brings the bubble back.
+var FIG = /[?&]fig=bubble/.test(location.search) ? "bubble" : "bucket";
+var BK = {yb:74, yt:-62, rb:54, rt:80, eb:10, et:15};   // in the figure's units: the heights of the bottom and of the rim, their half widths, and how flat their ellipses are
+function bkT(h){ return (Math.max(-1, Math.min(1.2, h)) + 1) / 2; }
+function bkY(h){ return BK.yb + (BK.yt - BK.yb) * bkT(h); }
+function bkR(h){ return BK.rb + (BK.rt - BK.rb) * bkT(h); }
+function bkE(h){ return BK.eb + (BK.et - BK.eb) * bkT(h); }
+function bkH(c){   // the level, from -1 to 1, under which the bucket's face holds the share c of its area: a layer is as large to the eye as its part of the money
+  if (c <= 0) return -1; if (c >= 1) return 1; var a = BK.rb, d = BK.rt - BK.rb, A = c * (a + d / 2); return (d ? (-a + Math.sqrt(a * a + 2 * d * A)) / d : c) * 2 - 1;
+}
+function labGeoB(lo, hi, chars){ var mid = (lo + hi) / 2, th = Math.abs(bkY(hi) - bkY(lo)), chord = 2 * bkR(mid) - 14; return {y:bkY(mid) + bkE(mid) * .8 + 3, mode:th >= 12.5 && chord >= chars * 5.9 + 18 ? 2 : th >= 10.5 && chord >= 44 ? 1 : 0}; }
+function layGeo(lo, hi, tilt, chars){ return FIG === "bucket" ? labGeoB(lo, hi, chars) : labGeo(lo, hi, tilt, chars); }
+function bucketDraw(){
+  var c = BLOB.c, x = BLOB.ctx, b = BLOB.b, px = c.width, s = px / 256, t = BLOB.still ? 2.4 : (performance.now() - BLOB.t00) / 1000, ca = BLOB.ca || [.95, .72, .6], cb = BLOB.cb || [.73, .65, .93], night = BLOB.night, k, g, TAU = 6.2832;
+  function col(h, a, w){ var u = Math.max(0, Math.min(1, (h + .95) / 1.9)), u2 = u * u * (3 - 2 * u); return "rgba(" + [0, 1, 2].map(function(i){ var v = ca[i] + (cb[i] - ca[i]) * u2; return Math.round((v + (1 - v) * (w || 0)) * 255); }).join(",") + "," + a + ")"; }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, px, px); x.setTransform(s, 0, 0, s, px / 2, px / 2); x.lineJoin = x.lineCap = "round";
+  var top = b[3], oa = BLOB.oa || 0, sl = BLOB.sl || 0, fa = BLOB.fa || 0, fi = BLOB.fi || 0, gy = BK.yb + BK.eb + 3, spill = "rgba(" + [0, 1, 2].map(function(i){ return Math.round((cb[i] * .5 + [.97, .56, .5][i] * .5) * 255); }).join(",") + ",";
+  // the ground it stands on, and what has run over onto it
+  x.save(); x.translate(0, gy); x.scale(1, .2); g = x.createRadialGradient(0, 0, 4, 0, 0, BK.rb + 28); g.addColorStop(0, "rgba(40,30,70," + (night ? .36 : .17) + ")"); g.addColorStop(1, "rgba(40,30,70,0)"); x.fillStyle = g; x.beginPath(); x.arc(0, 0, BK.rb + 28, 0, TAU); x.fill(); x.restore();
+  if (oa > .004){ var pw = BK.rb + 10 + 38 * Math.min(1, Math.sqrt(oa / .4)), ph = 7 + 5 * Math.min(1, oa / .3);
+    x.beginPath(); x.ellipse(0, gy + 1, pw * (1 + .012 * Math.sin(t * 1.7)), ph, 0, 0, TAU); x.fillStyle = spill + ".8)"; x.fill();
+    x.beginPath(); x.ellipse(-pw * .22, gy + 1 - ph * .25, pw * .5, ph * .34, 0, 0, TAU); x.fillStyle = "rgba(255,255,255,.24)"; x.fill(); }
+  // the glass, behind, and the handle lying back
+  x.beginPath(); x.moveTo(-BK.rt, BK.yt); x.lineTo(-BK.rb, BK.yb); x.ellipse(0, BK.yb, BK.rb, BK.eb, 0, Math.PI, 0, true); x.lineTo(BK.rt, BK.yt); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, 0, Math.PI, true); x.closePath();
+  g = x.createLinearGradient(-BK.rt, 0, BK.rt, 0); g.addColorStop(0, "rgba(255,255,255,.28)"); g.addColorStop(.18, "rgba(255,255,255,.11)"); g.addColorStop(.7, "rgba(255,255,255,.08)"); g.addColorStop(1, "rgba(255,255,255,.24)"); x.fillStyle = g; x.fill();
+  x.beginPath(); x.moveTo(-BK.rt - 1, BK.yt); x.bezierCurveTo(-BK.rt - 8, BK.yt - 62, BK.rt + 8, BK.yt - 62, BK.rt + 1, BK.yt); x.strokeStyle = "rgba(255,255,255,.82)"; x.lineWidth = 1.7; x.stroke();
+  // the layers, from the bottom: each is the face of its part of the liquid, between the front of two levels
+  for (k = 0; k < 4; k++){ var lo = k ? b[k - 1] : -1, hi = b[k]; if (hi - lo < .003) continue; var dim = fa > .01 && k !== fi ? fa : 0;
+    x.beginPath(); x.moveTo(-bkR(lo), bkY(lo)); x.ellipse(0, bkY(lo), bkR(lo), bkE(lo), 0, Math.PI, 0, true); x.lineTo(bkR(hi), bkY(hi)); x.ellipse(0, bkY(hi), bkR(hi), bkE(hi), 0, 0, Math.PI, false); x.closePath();
+    g = x.createLinearGradient(0, bkY(lo) + bkE(lo), 0, bkY(hi)); g.addColorStop(0, col(lo, .9 - dim * .5, dim * .5)); g.addColorStop(1, col(hi, .9 - dim * .5, dim * .5)); x.fillStyle = g; x.fill();
+    g = x.createLinearGradient(-bkR(hi), 0, bkR(hi), 0); g.addColorStop(0, "rgba(60,40,90,.16)"); g.addColorStop(.2, "rgba(255,255,255,.17)"); g.addColorStop(.36, "rgba(255,255,255,0)"); g.addColorStop(.8, "rgba(60,40,90,0)"); g.addColorStop(1, "rgba(60,40,90,.14)"); x.fillStyle = g; x.fill(); }
+  // the surface: it tips when a choice has just changed, and never lies quite still
+  if (top > -.985){ var tr = bkR(top), te = bkE(top);
+    x.save(); x.translate(0, bkY(top)); x.rotate(Math.sin(t * 5.2) * sl * .045 + Math.sin(t * .9) * .006);
+    x.beginPath(); x.ellipse(0, 0, tr, te, 0, 0, TAU); x.fillStyle = col(top, .96, .36); x.fill();
+    x.beginPath(); x.ellipse(Math.sin(t * .6) * 4, 0, tr * (.56 + .05 * Math.sin(t * 1.3)), te * (.5 + .06 * Math.sin(t * 1.1 + 1)), 0, 0, TAU); x.strokeStyle = "rgba(255,255,255,.42)"; x.lineWidth = .9; x.stroke();
+    x.beginPath(); x.ellipse(-tr * .3, -te * .2, tr * .34, te * .26, 0, 0, TAU); x.fillStyle = "rgba(255,255,255,.25)"; x.fill(); x.restore(); }
+  for (k = 0; k < 3; k++) if (b[k] > -.99 && b[k] < top - .004){ x.beginPath(); x.ellipse(0, bkY(b[k]), bkR(b[k]), bkE(b[k]), 0, Math.PI, 0, true); x.strokeStyle = "rgba(255,255,255,.62)"; x.lineWidth = .8; x.stroke(); }
+  if (oa > .004){ var dome = BK.et + (5 + 10 * Math.min(1, oa / .3)) * (1 + .05 * Math.sin(t * 2.3));   // more than it holds: the liquid stands heaped over the rim before it runs
+    x.beginPath(); x.moveTo(-BK.rt, BK.yt); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, Math.PI, 0, true); x.bezierCurveTo(BK.rt * .72, BK.yt - dome * 1.25, -BK.rt * .72, BK.yt - dome * 1.25, -BK.rt, BK.yt); x.closePath();
+    g = x.createLinearGradient(0, BK.yt - dome, 0, BK.yt + BK.et); g.addColorStop(0, spill + ".9)"); g.addColorStop(1, col(1, .92, .2)); x.fillStyle = g; x.fill();
+    x.beginPath(); x.ellipse(-BK.rt * .28, BK.yt - dome * .42, BK.rt * .3, dome * .2, -.05, 0, TAU); x.fillStyle = "rgba(255,255,255,.3)"; x.fill(); }
+  // the glass, in front: its sides and foot, the rim, a light down its left
+  x.strokeStyle = "rgba(255,255,255,.64)"; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-BK.rt, BK.yt); x.lineTo(-BK.rb, BK.yb); x.ellipse(0, BK.yb, BK.rb, BK.eb, 0, Math.PI, 0, true); x.lineTo(BK.rt, BK.yt); x.stroke();
+  x.beginPath(); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, Math.PI, 0, false); x.strokeStyle = "rgba(255,255,255,.52)"; x.lineWidth = 1; x.stroke();
+  x.beginPath(); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, 0, Math.PI, false); x.strokeStyle = "rgba(255,255,255,.96)"; x.lineWidth = 1.8; x.stroke();
+  g = x.createLinearGradient(0, BK.yt, 0, BK.yb); g.addColorStop(0, "rgba(255,255,255,.36)"); g.addColorStop(1, "rgba(255,255,255,.04)");
+  x.beginPath(); x.moveTo(-BK.rt * .8, BK.yt + BK.et * .62); x.lineTo(-BK.rt * .68, BK.yt + BK.et * .76); x.lineTo(-BK.rb * .7, BK.yb + BK.eb * .62); x.lineTo(-BK.rb * .82, BK.yb + BK.eb * .5); x.closePath(); x.fillStyle = g; x.fill();
+  [-1, 1].forEach(function(sg){ x.beginPath(); x.arc(sg * (BK.rt + .5), BK.yt, 2.3, 0, TAU); x.fillStyle = "rgba(255,255,255,.94)"; x.fill(); });
+  // what does not fit: it stands over the rim and runs down the outside, in streams that grow with the sum
+  if (oa > .004){ var amt = Math.min(1, oa / .3), n = 2 + (oa > .08 ? 1 : 0) + (oa > .2 ? 1 : 0), F = [-.74, .68, .3, -.38];
+    x.beginPath(); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, 0, Math.PI, false); x.strokeStyle = spill + ".92)"; x.lineWidth = 2.6 + 3 * amt; x.stroke();
+    for (k = 0; k < n; k++){ var f = F[k], sn = Math.sin(Math.acos(f)), w0 = (5 + 9 * amt) * (k < 2 ? 1 : .72), Lf = [], Rg = [], i, N = 22;
+      for (i = 0; i <= N; i++){ var v = i / N, h = 1 - 2 * v, mx = f * bkR(h) * 1.02, my = bkY(h) + bkE(h) * sn, w = w0 * (.62 + .38 * Math.cos(v * 1.4)) * (1 + .16 * Math.sin(v * 9 - t * 5.5 + k * 2.1)) * (v < .08 ? .7 + v * 3.75 : 1), wob = Math.sin(v * 6 - t * 3.1 + k) * 1.1 * v;
+        Lf.push([mx - w / 2 + wob, my]); Rg.push([mx + w / 2 + wob, my]); }
+      x.beginPath(); x.moveTo(Lf[0][0], Lf[0][1] - 1.5); Lf.forEach(function(p){ x.lineTo(p[0], p[1]); }); x.lineTo(Lf[N][0], Lf[N][1] + 5); x.lineTo(Rg[N][0], Rg[N][1] + 5); Rg.slice().reverse().forEach(function(p){ x.lineTo(p[0], p[1]); }); x.lineTo(Rg[0][0], Rg[0][1] - 1.5); x.closePath();
+      g = x.createLinearGradient(0, BK.yt, 0, BK.yb + 14); g.addColorStop(0, spill + ".93)"); g.addColorStop(1, spill + ".8)"); x.fillStyle = g; x.fill();
+      x.beginPath(); Lf.forEach(function(p, j){ if (j) x.lineTo(p[0] + w0 * .24, p[1]); else x.moveTo(p[0] + w0 * .24, p[1]); }); x.strokeStyle = "rgba(255,255,255,.42)"; x.lineWidth = .8; x.stroke();
+      for (i = 0; i < 2; i++){ var fall = (t * (.55 + .1 * k) + i * .5 + k * .37) % 1, dh = 1 - 2 * fall * fall, ddx = f * bkR(dh) * 1.02 + (i ? w0 * .9 : -w0 * .9), ddy = bkY(dh) + bkE(dh) * sn;   // drops beside each stream, falling faster as they go
+        x.beginPath(); x.ellipse(ddx, ddy, 1.3 + amt, 2.2 + 1.4 * amt, 0, 0, TAU); x.fillStyle = spill + (.86 * (1 - fall * fall * .6)).toFixed(2) + ")"; x.fill(); } } }
+  BLOB.drawn = performance.now();
+}
 function blobDraw(){
+  if (FIG === "bucket") return bucketDraw();
   var gl = BLOB.gl, c = BLOB.c, u = BLOB.u, b = BLOB.b; gl.viewport(0, 0, c.width, c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform2f(u.uRes, c.width, c.height); gl.uniform1f(u.uT, BLOB.still ? 2.4 : (performance.now() - BLOB.t00) / 1000 * .6); gl.uniform1f(u.uR, 100 / 128); gl.uniform1f(u.uAmp, .05 + BLOB.sl * .03); gl.uniform1f(u.uNight, BLOB.night ? 1 : 0);
   gl.uniform3fv(u.CA, BLOB.ca || [.93, .5, .92]); gl.uniform3fv(u.CB, BLOB.cb || [.74, .68, .99]);
@@ -2467,16 +2536,17 @@ function blobDraw(){
 }
 function blobWords(){   // the words ride on their layers
   var c = BLOB.c, bud = c && c.closest(".bud"); if (!bud) return; var b = BLOB.b;
-  [].forEach.call(bud.querySelectorAll(".ll"), function(el){ var k = +el.getAttribute("data-k"), g = labGeo(k ? b[k - 1] : -1, b[k], BTILT, +el.getAttribute("data-n")), cls = "ll " + el.className.baseVal.split(" ")[1] + (g.mode === 2 ? "" : g.mode === 1 ? " am" : " no");
+  [].forEach.call(bud.querySelectorAll(".ll"), function(el){ var k = +el.getAttribute("data-k"), g = layGeo(k ? b[k - 1] : -1, b[k], BTILT, +el.getAttribute("data-n")), cls = "ll " + el.className.baseVal.split(" ")[1] + (g.mode === 2 ? "" : g.mode === 1 ? " am" : " no");
     el.setAttribute("y", g.y.toFixed(1)); if (el.className.baseVal !== cls) el.className.baseVal = cls; });
 }
 function blobTick(){
   BLOB.raf = 0; var c = BLOB.c; if (!c || BLOB.dead || !c.isConnected || document.hidden) return;
   var now = performance.now(), dt = Math.min(.05, (now - (BLOB.last || now)) / 1000), a = blobAim(), k, rest = true; BLOB.last = now;
-  if (a && a.B !== BLOB.bT){ if (BLOB.bT) BLOB.sl = 1; BLOB.bT = a.B; BLOB.ovT = a.over ? 1 : 0; }   // a wave goes through it when the choices change
+  if (a && a.B !== BLOB.bT){ if (BLOB.bT) BLOB.sl = 1; BLOB.bT = a.B; BLOB.ovT = a.over ? 1 : 0; BLOB.oaT = a.ovr || 0; }   // a wave goes through it when the choices change
   if (BLOB.bT) for (k = 0; k < 4; k++){ BLOB.bv[k] += (-(BLOB.b[k] - BLOB.bT[k]) * 34 - BLOB.bv[k] * 7.4) * dt; BLOB.b[k] = Math.max(k ? BLOB.b[k - 1] : -1, Math.min(1, BLOB.b[k] + BLOB.bv[k] * dt));   // a soft spring: the level goes a little past its mark and comes back
     if (Math.abs(BLOB.bv[k]) > .004 || Math.abs(BLOB.b[k] - BLOB.bT[k]) > .002) rest = false; }
   BLOB.ov += (BLOB.ovT - BLOB.ov) * Math.min(1, dt * 4); BLOB.sl += (0 - BLOB.sl) * Math.min(1, dt * 1.6);
+  BLOB.oa = (BLOB.oa || 0) + ((BLOB.oaT || 0) - (BLOB.oa || 0)) * Math.min(1, dt * (BLOB.oaT ? 1.5 : 3));   // how much runs over: it comes slower than it stops
   var fT = MD.focus ? 1 : 0; if (MD.focus) BLOB.fi = "DTEB".indexOf(MD.focus); BLOB.fa = (BLOB.fa || 0) + (fT - (BLOB.fa || 0)) * Math.min(1, dt * 7); if (Math.abs(fT - BLOB.fa) > .01) rest = false;
   if (!rest || now - (BLOB.drawn || 0) > 30){ blobDraw(); if (!rest || !BLOB.set){ blobWords(); ribDraw(); } BLOB.set = rest; }   // at rest it still breathes, at half the rate
   if (now - (BLOB.ribT || 0) > 450){ BLOB.ribT = now; ribDraw(); }   // the landscape may have come, or turned, since
@@ -2492,7 +2562,7 @@ function blobMount(){   // every drawing of the wall makes its words anew; the l
   var cs = getComputedStyle(host); ["ca", "cb"].forEach(function(k, n){ var h = (cs.getPropertyValue(n ? "--bb" : "--ba") || "").trim().match(/^#([0-9a-f]{6})$/i); BLOB[k] = h ? [0, 2, 4].map(function(o){ return parseInt(h[1].substr(o, 2), 16) / 255; }) : null; });   // the two colors of the look, when it names them
   if (!BLOB.b) BLOB.b = [-1, -1, -1, -1];   // the first time the glass is empty, and fills
   if (still){ BLOB.fa = MD.focus ? 1 : 0; if (MD.focus) BLOB.fi = "DTEB".indexOf(MD.focus); }
-  if (still && s){ BLOB.b = s.B.slice(); BLOB.bT = s.B; BLOB.bv = [0, 0, 0, 0]; BLOB.ov = BLOB.ovT = s.over ? 1 : 0; BLOB.sl = 0; }
+  if (still && s){ BLOB.b = s.B.slice(); BLOB.bT = s.B; BLOB.bv = [0, 0, 0, 0]; BLOB.ov = BLOB.ovT = s.over ? 1 : 0; BLOB.oa = BLOB.oaT = s.ovr || 0; BLOB.sl = 0; }
   BLOB.set = false; blobWords(); blobDraw(); ribDraw(); if (!still && !BLOB.raf) BLOB.raf = requestAnimationFrame(blobTick);
 }
 // The ribbons tie the bubble to the physical model. A choice that changes the plant itself (its design, its technology) has a ribbon from its
@@ -2521,7 +2591,7 @@ function ribDraw(fresh){   // the right wall's part: from the layers to the plan
     ca = BLOB.ca || [.93, .5, .92], cb = BLOB.cb || [.74, .68, .99], a = ribAim(RWB.map, ear()), out = "", said = [];
   var fr = fresh || MD.focus !== sv._f; sv._f = MD.focus;
   ["D", "T"].forEach(function(g, n){ var lo = n ? B[n - 1] : -1, hi = B[n]; if (hi - lo < .02 || MD.focus !== g) return;   // only the layer that was touched has its ribbon
-    var h = (lo + hi) / 2, yn = Math.sin(Math.asin(Math.max(-1, Math.min(1, h))) - BTILT), side = a.x * ww < cx ? -1 : 1, sx = cx + side * (R * Math.sqrt(Math.max(0, 1 - yn * yn)) + 2), sy = cy - R * yn, ex = a.x * ww + (a.vis ? (n ? 9 : -9) : 0), ey = a.y * hh + (n ? 13 : -13),
+    var h = (lo + hi) / 2, yn = Math.sin(Math.asin(Math.max(-1, Math.min(1, h))) - BTILT), side = a.x * ww < cx ? -1 : 1, sx = FIG === "bucket" ? cx + side * (bkR(h) + 2) * R / 100 : cx + side * (R * Math.sqrt(Math.max(0, 1 - yn * yn)) + 2), sy = FIG === "bucket" ? cy + (bkY(h) + bkE(h) * .5) * R / 100 : cy - R * yn, ex = a.x * ww + (a.vis ? (n ? 9 : -9) : 0), ey = a.y * hh + (n ? 13 : -13),
       u = Math.max(0, Math.min(1, (h + .95) / 1.9)), u2 = u * u * (3 - 2 * u), col = "rgb(" + [0, 1, 2].map(function(i){ return Math.round((ca[i] + (cb[i] - ca[i]) * u2) * 255); }).join(",") + ")", d = ribCurl(sx, sy, ex, ey, n);
     out += '<g class="' + (fr ? "new " : "") + '" style="--c:' + col + ';--n:' + n + '"><path class="rb" pathLength="1" d="' + d + '"/><path class="rh" pathLength="1" d="' + d + '"/>' + (a.vis ? '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="5"/>' : '') + '</g>';
     said.push({g:g, y:+(ey / hh).toFixed(3), c:col, edge:a.vis ? null : a.x}); });
@@ -2595,7 +2665,7 @@ function bwhyHTML(st, un){   // the bubble in question, in one breath: what, bec
       return '<p class="sayl">' + fz + (q.over ? "This is the budget. The choices ask for more than there is." : q.full ? "This is the developer’s offer to the community, a fixed share. All of it is allocated." : "This is the developer’s offer to the community, a fixed share. Part of it is still to be allocated.") + go + '</p><p class="saywhy">' + money(q.b[0]) + " upfront and " + money(q.b[1]) + " a year, the developer’s offer for the community to share out. " + (tk.length ? "So far: " + tk.join(", ") + (en0 && fe > 0 ? ", and " + en0.what + " takes the " + money(fe) + " left upfront" : "") + "." : "Nothing is spent yet.") + " Example prices.</p>"; }
     if (MD.freeze === "q") return '<p class="sayl">' + fz + (un.length ? "These are questions. Nobody has answered them yet." : "There is no open question for these choices.") + go + '</p>' + (un.length ? '<p class="saywhy">' + un.slice(0, 3).map(function(u){ return esc(u.t); }).join(" · ") + (un.length > 3 ? " · and " + (un.length - 3) + " more, under “The wheel, the sources and questions”." : ".") + '</p>' : "");
     if (/^face:/.test(MD.freeze || "")){ var f = facesData(st)[+MD.freeze.slice(5)]; return '<p class="sayl">' + fz + ["These are the nearest neighbors.", "This is the wider community.", "This is the water.", "This is the grid, and the climate.", "This is the developer."][+MD.freeze.slice(5)] + go + '</p><p class="saywhy">' + f.why + '</p>'; }
-    if (!fr) return st.length || un.length ? '<p class="saywhy">Tap a layer of the bubble or a figure to see more.</p>' : '';   // the counts are already on the two lists and in the circle
+    if (!fr) return st.length || un.length ? '<p class="saywhy">Tap a layer of the ' + (FIG === "bucket" ? "bucket" : "bubble") + ' or a figure to see more.</p>' : '';   // the counts are already on the two lists and in the circle
     var op0 = x.code === "ADD" ? ["", "what was added on the table"] : optOf(x.code);
     // held on one figure: one line says what it is, and three questions can be asked of it
     var q = x.un ? "why" : MD.q || "why", alt = q !== "change" ? [] : [x.code.charAt(0) === "B" ? '<button type="button" class="setb" data-set="' + x.code + '"><span class="cd c' + x.code.charAt(0) + '">' + x.code + '</span><b>Leave it out</b></button>' : x.calc ? "" : setBtn(x.code.charAt(0) + "1", "back to the baseline")].concat(others(x.ax, x.code)).filter(function(y){ return y; });
@@ -3331,7 +3401,7 @@ function command(text){
   SAY.forEach(function(x){ if (!hit && x[1].test(t)) hit = x[0]; });
   if (hit){ var off = /\b(remove|drop|without|no|take out|leave out|cancel)\b/.test(t), on = /\b(add|with|include|fund|choose|use|select|pick)\b/.test(t);
     var adds = hit.charAt(0) === "B" ? (off ? false : on ? true : !ST.b[hit]) : ST[hit.charAt(0).toLowerCase()] !== hit;
-    if (adds && !fits(hit)) return note("“" + text + "” · " + hit + " " + optOf(hit)[1] + " does not fit the budget: " + shortWords(shortOf(hit)) + ".");
+    if (adds && !fits(hit)) note("“" + text + "” · " + hit + " " + optOf(hit)[1] + " goes over the offer: " + shortWords(shortOf(hit)) + ".");
     if (hit.charAt(0) === "B") choose(hit, off ? true : on ? false : undefined); else choose(hit);
     return note("“" + text + "” · " + hit + " " + optOf(hit)[1] + (hit.charAt(0) === "B" ? (ST.b[hit] ? " added." : " left out.") : " chosen.")); }
   m = /\b(design|technolog|energy|benefit)/.exec(t);
@@ -3359,7 +3429,7 @@ function ownTap(latlng){
 function altCards(cls){   // one card per alternative of the chapter: its picture on the wall, its name, and its own wheel
   var P = PAGES[ST.ch];
   return P.opts.map(function(op){ var on = P.multi ? ST.b[op[0]] : ST[P.key] === op[0], st = withAlt(ST.ch, op[0], function(){ return statements(ST); }), no = !on && !fits(op[0]);
-    return '<label class="' + cls + (on ? " on" : "") + (no ? " no" : "") + '"' + (no ? ' title="Does not fit the budget: ' + shortWords(shortOf(op[0])) + '"' : '') + '><input type="' + (P.multi ? "checkbox" : "radio") + '" name="' + (P.multi ? "ben" : "pick") + '" id="' + cls + "-" + op[0] + '" value="' + op[0] + '"' + (on ? " checked" : "") + (no ? " disabled" : "") + ' aria-label="' + op[0] + " " + op[1] + (no ? ", does not fit the budget" : "") + '">' + (cls === "sc" ? '<div class="thumb" data-alt="' + op[0] + '"></div>' : '') + '<div class="t"><b>' + op[0] + '</b><span>' + op[1] + '</span></div><div class="r">' + wheelSVG(st, null, "mini") + '</div></label>'; }).join("");
+    return '<label class="' + cls + (on ? " on" : "") + (no ? " ovr" : "") + '"' + (no ? ' title="Over the offer if chosen: ' + shortWords(shortOf(op[0])) + '"' : '') + '><input type="' + (P.multi ? "checkbox" : "radio") + '" name="' + (P.multi ? "ben" : "pick") + '" id="' + cls + "-" + op[0] + '" value="' + op[0] + '"' + (on ? " checked" : "") + ' aria-label="' + op[0] + " " + op[1] + (no ? ", goes over the offer" : "") + '">' + (cls === "sc" ? '<div class="thumb" data-alt="' + op[0] + '"></div>' : '') + '<div class="t"><b>' + op[0] + '</b><span>' + op[1] + '</span></div><div class="r">' + wheelSVG(st, null, "mini") + '</div></label>'; }).join("");
 }
 // The right wall: the picture and its alternatives on the left; on the right what the scenario gives, takes and leaves unknown, and the trace of one result back to its choice.
 // The right wall: the reading in words and in the wheel, with no picture. The wheel, large, with how to read it; one small wheel per alternative of the chapter
@@ -3530,7 +3600,7 @@ $("main").addEventListener("change", function(ev){
   if (pm){ var num = Math.max(0, Math.min(100000, r2(+ev.target.value || 0)));   // a budget or a price changed on the table
     if (pm[1] === "bud"){ var nb = bud().slice(); nb[+pm[3]] = num; ST.bud = nb; } else { var np = price(pm[2]).slice(); np[+pm[3]] = num; ST.pr[pm[2]] = np; }
     render(); tell(); return; }
-  if (v && (ev.target.name === "ben" || ev.target.name === "opt" || ev.target.name === "pick") && ev.target.checked && !fits(v)){ render(); return; }   // what does not fit the budget cannot be chosen
+  // what does not fit the offer can be chosen all the same: the bucket runs over, and the table and the right wall say by how much
   if (v && ev.target.name === "ben"){ ST.b[v] = ev.target.checked; render(); tell(); return; }
   if (!v || (ev.target.name !== "opt" && ev.target.name !== "pick")) return;
   if (P.multi) ST.b[v] = ev.target.checked; else ST[P.key] = v;
@@ -3588,7 +3658,9 @@ document.addEventListener("click", function(ev){
   if ((b = T.closest("[data-bud]"))){ var lg = "", ll = T.closest(".ll"), fig = b.querySelector(".bfig svg"), Bb = BLOB.b || (MD.seq && MD.seq.B);   // which layer of the bubble was touched
     if (ll) lg = "DTEB".charAt(+ll.getAttribute("data-k"));
     else if (fig && Bb){ var fr = fig.getBoundingClientRect(), fu = fr.height * 100 / 224, yy = -(ev.clientY - (fr.top + fr.height / 2)) / fu, xx = (ev.clientX - (fr.left + fr.width / 2)) / fu, lk;
-      if (xx * xx + yy * yy <= 1){ var hh = Math.sin(Math.asin(Math.max(-1, Math.min(1, yy))) + (BLOB.b ? BTILT : 0)); for (lk = 0; lk < 4 && !lg; lk++) if (hh <= Bb[lk] && Bb[lk] - (lk ? Bb[lk - 1] : -1) > .004) lg = "DTEB".charAt(lk); } }
+      if (FIG === "bucket"){ var ys = (ev.clientY - (fr.top + fr.height / 2)) * 224 / fr.height, xs = (ev.clientX - (fr.left + fr.width / 2)) * 224 / fr.width, hb = 2 * (BK.yb + BK.eb * .6 - ys) / (BK.yb - BK.yt) - 1;
+        if (hb >= -1.14 && hb <= 1.1 && Math.abs(xs) <= bkR(hb) + 3) for (lk = 0; lk < 4 && !lg; lk++) if (hb <= Bb[lk] && Bb[lk] - (lk ? Bb[lk - 1] : -1) > .004) lg = "DTEB".charAt(lk); }
+      else if (xx * xx + yy * yy <= 1){ var hh = Math.sin(Math.asin(Math.max(-1, Math.min(1, yy))) + (BLOB.b ? BTILT : 0)); for (lk = 0; lk < 4 && !lg; lk++) if (hh <= Bb[lk] && Bb[lk] - (lk ? Bb[lk - 1] : -1) > .004) lg = "DTEB".charAt(lk); } }
     MD.focus = lg && MD.focus !== lg ? lg : null; MD.freeze = null; wordsFill(); return; }
   if ((b = T.closest("[data-ball]"))){ MD.all = b.getAttribute("data-ball") === "1"; wordsFill(); return; }
   if ((b = T.closest("[data-stm]"))){ var sid = b.getAttribute("data-stm"); if (b.closest(".measure.film")){ MD.freeze = MD.freeze === sid ? null : sid; MD.q = "why"; } SEL.id = sid; SEL.ax = null; SEL.msg = ""; wordsFill(); return; }
@@ -3784,7 +3856,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261124-195955";
+var BUILD = "20261208-224212";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
