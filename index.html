@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DataScope Four Screens</title>
+<title>Inhabit the Bargain · Four Screens</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +28,7 @@ h2{margin:0;font-size:1.05rem;font-weight:700}
 .top{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:30;padding:.4rem .55rem;display:flex;align-items:center;gap:.9rem;max-width:calc(100% - 20px);box-shadow:0 4px 18px rgba(20,40,34,.18)}
 .main > .stage{border:0;border-radius:0;box-shadow:none}
 .brand{color:inherit;text-decoration:none;font-weight:700;font-size:1.45rem;letter-spacing:-.03em;padding-left:.3rem;white-space:nowrap}
+@media (max-width:1000px){ .brand{font-size:1.05rem;line-height:.92;white-space:normal;max-width:5.4em;flex:0 0 auto} .top{gap:.6rem} }   /* on a narrow screen the name goes on two lines, so the screens can still be chosen */
 .tabs{display:flex;gap:4px;background:var(--sunk);border-radius:12px;padding:4px;overflow-x:auto}
 .tab{font-weight:600;font-size:.9rem;color:var(--muted);border-radius:9px;padding:.4rem .8rem;text-decoration:none;white-space:nowrap}
 .tab[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -1120,7 +1121,7 @@ html:not(.fkey) .stage[data-view="axo"] .akey:not(:hover):not(:has(:focus-visibl
 .fstart,.fend{position:fixed;inset:0;z-index:300;display:grid;place-items:center;text-align:center}
 .fstart{background:#e8eee1;color:#2c2a35;transition:opacity .9s ease} .fstart.go{opacity:0}
 .fend{background:linear-gradient(180deg,#6c67a3,#b3a9dc);color:#fff;opacity:0;transition:opacity 1.2s ease} .fend.in{opacity:1}
-.fstart h1,.fend h1{margin:0;font-family:"Instrument Serif","Times New Roman",serif;font-weight:400;font-size:clamp(4rem,15vh,11rem);letter-spacing:-.02em;line-height:1}
+.fstart h1,.fend h1{margin:0;font-family:"Instrument Serif","Times New Roman",serif;font-weight:400;font-size:clamp(2.4rem,min(15vh,9.5vw),11rem);letter-spacing:-.02em;line-height:1}
 .fstart p,.fend p{margin:.8rem 0 0;font-family:"Instrument Serif","Times New Roman",serif;font-size:clamp(1.3rem,3.2vh,2.5rem);line-height:1.2}
 .fstart p{font-family:var(--font);font-size:1.05rem;color:#716e7e}
 .fstart button{margin-top:1.4rem;font:inherit;font-weight:700;font-size:1.1rem;padding:.7rem 2.2rem;border:0;border-radius:999px;background:#2c2a35;color:#fff}
@@ -1212,10 +1213,10 @@ html[data-look="c"] .measure.simple.film:not(.zz) > .reveal{background:linear-gr
   function when(fn){ if (document.body) fn(); else document.addEventListener("DOMContentLoaded", fn); }
   if (q.has("setcode")){ when(function(){ var g = box('<h2>Choose an access code</h2><p>Type the code people will need. It is not sent anywhere.</p><input name="c" type="text" aria-label="Access code"><button type="submit">Make the line</button><p>Put this line in access.txt:</p><output>—</output>');
       g.querySelector("form").addEventListener("submit", function(ev){ ev.preventDefault(); var v = ev.target.c.value; if (v) sha(v).then(function(h){ g.querySelector("output").textContent = h; }); }); }); return; }
-  var wait = null, slow = setTimeout(function(){ when(function(){ wait = box('<h2>DataScope.</h2><p>Checking the access code…</p>'); }); }, 4000);
+  var wait = null, slow = setTimeout(function(){ when(function(){ wait = box('<h2>Inhabit the Bargain.</h2><p>Checking the access code…</p>'); }); }, 4000);
   function settle(){ clearTimeout(slow); if (wait){ wait.remove(); wait = null; } }
   function ask(want){
-    when(function(){ var g = box('<h2>DataScope.</h2><p>This page asks for an access code.</p><input name="c" type="password" inputmode="numeric" aria-label="Access code" autofocus><button type="submit">Open</button><p role="alert"></p>');
+    when(function(){ var g = box('<h2>Inhabit the Bargain.</h2><p>This page asks for an access code.</p><input name="c" type="password" inputmode="numeric" aria-label="Access code" autofocus><button type="submit">Open</button><p role="alert"></p>');
       g.querySelector("form").addEventListener("submit", function(ev){ ev.preventDefault(); sha(ev.target.c.value).then(function(h){ if (h === want){ window.dcKeepOpen = function(){ try { sessionStorage.setItem("dcscope-pass", want); } catch(e){} }; g.remove(); open(); } else { g.querySelector("[role=alert]").textContent = "That code does not open it."; ev.target.c.select(); } }); }); });
   }
   function check(){
@@ -1227,14 +1228,14 @@ html[data-look="c"] .measure.simple.film:not(.zz) > .reveal{background:linear-gr
       ask(want);
     }).catch(function(){ settle();
       if (location.protocol === "file:"){ open(); return; }   // a copy opened from a folder has no access.txt to read
-      when(function(){ var g = box('<h2>DataScope.</h2><p>The access code could not be checked. Check the connection and try again.</p><button type="submit">Try again</button>'); g.querySelector("form").addEventListener("submit", function(ev){ ev.preventDefault(); g.remove(); check(); }); }); });
+      when(function(){ var g = box('<h2>Inhabit the Bargain.</h2><p>The access code could not be checked. Check the connection and try again.</p><button type="submit">Try again</button>'); g.querySelector("form").addEventListener("submit", function(ev){ ev.preventDefault(); g.remove(); check(); }); }); });
   }
   check();
 })();
 </script>
 <div class="app">
   <div class="card top">
-    <a class="brand" href="#all">DataScope.</a>
+    <a class="brand" href="#all">Inhabit the Bargain.</a>
     <nav class="tabs" aria-label="Screens" id="views"></nav>
     <span class="sites" id="sites" role="group" aria-label="Case study"></span>
   </div>
@@ -3786,7 +3787,7 @@ function filmGo(){
     // 7 · the four screens
     say("Four screens, one conversation: the place, the trade-offs and the people, before anything is built."); immersive(false); await view("all"); await wait(8600);
     // 8 · the end
-    say(""); var end = document.createElement("div"); end.className = "fend"; end.innerHTML = "<div><h1>DataScope.</h1><p>Four screens, one conversation.</p></div>"; document.body.appendChild(end); await wait(60); end.classList.add("in"); await wait(5200);
+    say(""); var end = document.createElement("div"); end.className = "fend"; end.innerHTML = "<div><h1>Inhabit the Bargain.</h1><p>Four screens, one conversation.</p></div>"; document.body.appendChild(end); await wait(60); end.classList.add("in"); await wait(5200);
     try { if (saved == null) localStorage.removeItem("dcscope-voices"); else localStorage.setItem("dcscope-voices", saved); } catch(e){}   // the voice typed for the film is not kept
     AXO.on = false; audioSet(); document.documentElement.setAttribute("data-film", "over");
   })();
@@ -3852,7 +3853,7 @@ async function filmPart(n, h){
   await wait(900); cur.remove();
 }
 function filmCard(){
-  var c = document.createElement("div"); c.className = "fstart"; c.innerHTML = '<div><h1>DataScope.</h1><p>' + (FPART ? "Part " + FPART + " of 5: " + ["", "the voices", "the scenario on the table", "the place", "what it would mean", "the four screens together"][FPART] + ", with a pointer." : "The film of the tool: about a minute and a half, with sound.") + '<br>Start the screen recording, then click.</p><button type="button">Start</button></div>'; document.body.appendChild(c);
+  var c = document.createElement("div"); c.className = "fstart"; c.innerHTML = '<div><h1>Inhabit the Bargain.</h1><p>' + (FPART ? "Part " + FPART + " of 5: " + ["", "the voices", "the scenario on the table", "the place", "what it would mean", "the four screens together"][FPART] + ", with a pointer." : "The film of the tool: about a minute and a half, with sound.") + '<br>Start the screen recording, then click.</p><button type="button">Start</button></div>'; document.body.appendChild(c);
   document.documentElement.classList.add("filming");
   c.addEventListener("click", function(){ try { AXO.on = !!audioStart(); audioSet(); } catch(e){} try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); } catch(e){}   // the click is what lets the sound start and the page fill the screen
     c.classList.add("go"); setTimeout(function(){ c.remove(); filmGo(); }, 1400); }, {once:true});
@@ -3860,7 +3861,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261208-225218";
+var BUILD = "20261210-013701";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}

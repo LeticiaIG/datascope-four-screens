@@ -1,6 +1,6 @@
-# DataScope · Four Screens
+# Inhabit the Bargain · Four Screens
 
-Prototype that tells the data-center story on four screens (three walls and a table), alongside the MIT City Science [DataScope](https://cityscope.media.mit.edu/DataScope/) tool.
+Prototype that tells the data-center story on four screens (three walls and a table), alongside the MIT City Science [DataScope](https://cityscope.media.mit.edu/DataScope/) tool. The prototype is called **Inhabit the Bargain**; where this page says "the original DataScope" it means that MIT City Science tool, which keeps its own name. The address of the repository still says `datascope-four-screens`, so the links that already exist keep working.
 
 Live: https://leticiaig.github.io/datascope-four-screens/
 
