@@ -274,12 +274,27 @@ a.lab{text-decoration:none}
 /* The left wall carries the place on, one screen to the left of the center wall. The voices are under it and open from their title. */
 .stage[data-view="voices"] > .lwbg{display:none;position:absolute;inset:0;z-index:5;overflow:hidden;background:linear-gradient(#7fb1e4 0,#cfe2f1 30%,#eaf2f6 37.6%,#c2d3a6 38%,#a8c292 100%)}
 .stage[data-view="voices"].vland > .lwbg{display:block}
-.stage[data-view="voices"].vland > :not(.lwbg):not(.vtitle):not(.lwattr){visibility:hidden}
+.stage[data-view="voices"].vland > :not(.lwbg):not(.vtitle):not(.lwattr):not(.vlay){visibility:hidden}
 .vtitle,.vback{position:absolute;z-index:6;display:none;align-items:baseline;gap:.3em;font:inherit;border:0;cursor:pointer}
-.vtitle{left:2rem;top:5.2rem;padding:.05em .18em;background:none;font-family:"Instrument Serif","Times New Roman",serif;font-size:5.4rem;font-weight:400;line-height:1;letter-spacing:-.015em;color:#33284f;text-shadow:0 0 22px #ffffffd9,0 1px 2px #ffffff80;border-radius:.2em}
+.vtitle{left:2rem;top:5rem;padding:.05em .18em;background:none;font-family:"Instrument Serif","Times New Roman",serif;font-size:3.1rem;font-weight:400;line-height:1;letter-spacing:-.015em;color:#33284f;text-shadow:0 0 22px #ffffffd9,0 1px 2px #ffffff80;border-radius:.2em}
 .vtitle i,.vback i{font-style:normal} .vtitle i{font-size:.5em;opacity:.75;transform:translateY(-.25em)}
 .vtitle:hover,.vtitle:focus-visible{background:#ffffff59;outline:none} .vtitle:focus-visible{box-shadow:0 0 0 3px #6d55b5}
 .stage.vland > .vtitle{display:inline-flex} .stage.vland.lnight > .vtitle{color:#f1ecff;text-shadow:0 0 22px #0a142ccc}
+/* The voices float over the place in three layers. Sizes are in em of the layer, so a layer further off is smaller in everything. */
+.vlay{display:none;position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.stage.vland > .vlay{display:block}
+.vband{position:absolute;left:0;right:0;top:var(--y);display:flex;align-items:flex-start;font-size:calc(1rem * var(--s));filter:blur(var(--bl));opacity:var(--op);transition:top .75s cubic-bezier(.3,.7,.2,1),font-size .75s cubic-bezier(.3,.7,.2,1),filter .75s,opacity .75s}
+.vband.d0{--y:70.5%;--s:1.06;--bl:0px;--op:1} .vband.d1{--y:50.2%;--s:.8;--bl:.35px;--op:.96} .vband.d2{--y:35.3%;--s:.6;--bl:.9px;--op:.9}
+.vbn{flex:0 0 21%;box-sizing:border-box;padding-left:2.5em;font-family:"Instrument Serif","Times New Roman",serif;font-size:2.85em;line-height:1;letter-spacing:-.01em;color:#33284f;text-shadow:0 0 .5em #ffffffd9}
+.vbn small{display:block;margin-top:.5em;font-family:var(--font);font-size:.36em;font-weight:700;letter-spacing:0;color:#5f5c6c;text-shadow:0 0 .6em #fff}
+.vcs{flex:1 1 auto;min-width:0;display:flex;justify-content:space-evenly;align-items:flex-start;padding-right:5%}
+.vc{box-sizing:border-box;width:18.4em;font-size:1.12em;line-height:1.3;font-weight:600;color:#2c2a35;background:#fcfbf5e0;border-radius:.8em;border-left:.4em solid var(--c,#33284f);padding:.8em .9em .68em;box-shadow:0 .8em 2.2em #1c2a2833}
+.vc:nth-child(even){margin-top:.9em}
+.vc small{display:block;margin-top:.45em;font-size:.72em;font-weight:600;color:#716e7e}
+.vc.empty{background:#fcfbf566;border:.11em dashed #33284f99;border-left:.4em solid #33284f99;color:#33284fcc;box-shadow:none}
+.vth{position:absolute;inset:0;width:100%;height:100%;overflow:visible} .vth path{fill:none;stroke:#33284f;stroke-opacity:.55} .vth ellipse{fill:#33284f;fill-opacity:.6}
+.stage.lnight .vbn{color:#f1ecff;text-shadow:0 0 .5em #0a142ccc} .stage.lnight .vbn small{color:#d9d3ee;text-shadow:none} .stage.lnight .vth path{stroke:#f1ecff} .stage.lnight .vth ellipse{fill:#f1ecff}
+@media (prefers-reduced-motion: reduce){ .vband{transition:none} }
 .vback{left:50%;bottom:1.1rem;transform:translateX(-50%);font-size:.86rem;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;background:var(--surface);color:var(--ink);box-shadow:0 6px 22px rgba(20,40,34,.16)}
 .stage[data-view="voices"]:not(.vland) > .vback{display:inline-flex} .vback:focus-visible{outline:3px solid #6d55b5;outline-offset:2px}
 .lwattr{display:none;position:absolute;z-index:6;left:1.6rem;bottom:4px;margin:0;font-size:9px;line-height:12px;font-weight:600;white-space:nowrap;color:#0d0e0f;background:#f4f2eab8;border-radius:3px;padding:0 5px} .lwattr a{color:inherit}
@@ -1336,7 +1351,7 @@ function priceWords(p, yr){ return !p[0] && !p[1] ? "no extra cost" : (p[0] ? mo
 function shortWords(sh){ return (sh[0] ? money(sh[0]) + " upfront" : "") + (sh[0] && sh[1] ? " and " : "") + (sh[1] ? money(sh[1]) + " a year" : "") + " short"; }
 function overBudget(){ var l = leftOf(ST); return l[0] < 0 || l[1] < 0; }
 var CH = ["design", "technology", "energy", "benefits"];
-var ST = {d:"D1", t:"T1", e:"E1", b:{B1:true, B2:false, B3:false, B4:false}, ch:"design", topic:"all", px:0, pz:0, rot:0, rw:"analysis", site:"mi", ag:true, big:false, hw:6, hb:4, x:[], ear:null, pan:[0, 0], bud:null, pr:{}, look:null, vo:false, tod:0, wp:false};   // tod: from day (0) to night (1), as the slider on the table gives it; wp: the panel of the center wall is shown (the walls carry no controls unless asked)   // vo: the voices are open on the left wall; until they are asked for it carries the place on   // look: the way the center wall faces once someone has turned it, for the wall beside it   // bud, pr: the budget and the prices once someone changes them on the table   // hw, hb: wall and berm heights set on the table; x: what was added there; ear: where the listener stands   // site: mi = Allen Park, Michigan; tx = College Station, Texas   // rw: what the right wall shows in the room view
+var ST = {d:"D1", t:"T1", e:"E1", b:{B1:true, B2:false, B3:false, B4:false}, ch:"design", topic:"all", px:0, pz:0, rot:0, rw:"analysis", site:"mi", ag:true, big:false, hw:6, hb:4, x:[], ear:null, pan:[0, 0], bud:null, pr:{}, look:null, vo:false, tod:0, wp:false, vf:0};   // tod: from day (0) to night (1), as the slider on the table gives it; wp: the panel of the center wall is shown (the walls carry no controls unless asked)   // vo: the voices are open on the left wall; until they are asked for it carries the place on   // look: the way the center wall faces once someone has turned it, for the wall beside it   // bud, pr: the budget and the prices once someone changes them on the table   // hw, hb: wall and berm heights set on the table; x: what was added there; ear: where the listener stands   // site: mi = Allen Park, Michigan; tx = College Station, Texas   // rw: what the right wall shows in the room view
 // The site, in metres: x runs east, z runs south. One list feeds the 3D model, the plan's labels and the measurements.
 var PARCEL = {x0:-156, x1:156, z0:-54, z1:50};
 var RIVER = [[-560, -96], [-340, -130], [-190, -104], [-60, -142], [70, -108], [200, -144], [340, -112], [560, -152]];
@@ -1978,6 +1993,7 @@ function ctlHTML(){
     '<button type="button" class="cmore" data-cmore aria-expanded="' + CTL.more + '" aria-label="' + (CTL.more ? "Fewer options" : "More options") + '" title="' + (CTL.more ? "Fewer options" : "More options") + '">' + CHEV + '</button></div>' +
     (CTL.more ? '<div class="cmenu">' +
       row("Voices", sw("data-vo", [["1", "Open", ST.vo], ["0", "Closed", !ST.vo]]), "left wall") +
+      row("In front", sw("data-vf", [["0", "Room", !ST.vf], ["1", "Social", ST.vf === 1], ["2", "Press", ST.vf === 2]]), "left wall") +
       row("Panel", sw("data-wp", [["1", "Show", ST.wp], ["0", "Hide", !ST.wp]]), "center wall") +
       row("View", sw("data-gv", [["on", "Ground", g], ["off", "Above", !g]])) +
       (g ? row("Eye height", sw("data-gh", GVH.map(function(h){ return [h, h + " m", GV.h === h]; }))) : "") +
@@ -2078,7 +2094,7 @@ function shown(v){ var k = kindOf(v); return inTopic(v) && (VF.kind === "all" ||
 var VO = {map:null, el:null, live:null, layer:null, pts:[], dline:null, site:null, img:null, armed:0, about:null};   // pts: the marks the visitor has put on the map for the voice being written
 var MARKS = ["Tap the map to mark the place you mean, or several places to link them. No mark: your voice goes to the list only.", "One place marked. Tap another to link them, or tap a mark to remove it.", "Places linked. Tap a mark to remove it."];
 function visitors(){ try { var o = JSON.parse(localStorage.getItem("dcscope-voices") || "{}"); return o && Array.isArray(o[ST.site]) ? o[ST.site].filter(function(v){ return v && STANCE[v.s] && typeof v.t === "string"; }) : []; } catch(e){ return []; } }
-function saveVisitors(list){ var o = {}; try { o = JSON.parse(localStorage.getItem("dcscope-voices") || "{}") || {}; } catch(e){} o[ST.site] = list; localStorage.setItem("dcscope-voices", JSON.stringify(o)); }
+function saveVisitors(list){ var o = {}; try { o = JSON.parse(localStorage.getItem("dcscope-voices") || "{}") || {}; } catch(e){} o[ST.site] = list; localStorage.setItem("dcscope-voices", JSON.stringify(o)); setTimeout(vlayDraw, 0); }
 function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]; }); }
 function okPic(u){ return typeof u === "string" && (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u) || /^https:\/\/image\.pollinations\.ai\/prompt\/[A-Za-z0-9%\-_.~!*'()]+\?[A-Za-z0-9=&]+$/.test(u)); }
 function okLL(q){ return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); }
@@ -2131,7 +2147,7 @@ document.addEventListener("keydown", function(ev){ if ((ev.key === "Enter" || ev
 function sessName(){ try { return (localStorage.getItem("dcscope-session") || "").slice(0, 40); } catch(e){ return ""; } }
 var LWATTR = '<p class="lwattr">Imagery © Esri, Vantor, Earthstar Geographics, GIS User Community. Buildings © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://openmaptiles.org/">OpenMapTiles</a>, <a href="https://openfreemap.org/">OpenFreeMap</a></p>';
 function voicesHTML(){
-  return '<div class="card stage' + (VF.left === false ? " vclosed" : "") + (VF.right === false ? " vrclosed" : "") + (ST.vo ? "" : " vland") + '" data-view="voices"><div class="lwbg" aria-hidden="true"></div><button type="button" class="vtitle" data-vo="1" aria-label="Open the voices">Voices<i aria-hidden="true">+</i></button><button type="button" class="vback" data-vo="0">The place<i aria-hidden="true">×</i></button>' + LWATTR + '<button type="button" class="vopen" data-vl="1">Add your voice +</button><button type="button" class="vopen r" data-vr="1">Voices +</button><div class="vleft"><form class="vadd" id="vadd" autocomplete="off"><button type="button" class="vclose" data-vl="0" aria-label="Close this panel" title="Close">×</button><h3>Add your voice</h3>' +
+  return '<div class="card stage' + (VF.left === false ? " vclosed" : "") + (VF.right === false ? " vrclosed" : "") + (ST.vo ? "" : " vland") + '" data-view="voices"><div class="lwbg" aria-hidden="true"></div><button type="button" class="vtitle" data-vo="1" aria-label="Open the voices">Local voices<i aria-hidden="true">+</i></button><div class="vlay" id="vlay">' + vlayHTML() + '</div><button type="button" class="vback" data-vo="0">The place<i aria-hidden="true">×</i></button>' + LWATTR + '<button type="button" class="vopen" data-vl="1">Add your voice +</button><button type="button" class="vopen r" data-vr="1">Voices +</button><div class="vleft"><form class="vadd" id="vadd" autocomplete="off"><button type="button" class="vclose" data-vl="0" aria-label="Close this panel" title="Close">×</button><h3>Add your voice</h3>' +
     '<p class="vhint" id="vwhere">' + MARKS[Math.min(2, VO.pts.length)] + '</p>' +
     '<div class="stances" role="radiogroup" aria-label="Your position">' + Object.keys(STANCE).map(function(k){ return '<label style="--c:' + STANCE[k][1] + '"><input type="radio" name="vs" value="' + k + '"><span>' + STANCE[k][0] + '</span></label>'; }).join("") + '</div>' +
     '<textarea name="vt" maxlength="160" placeholder="One sentence: your opinion" aria-label="Your sentence"></textarea>' +
@@ -2249,7 +2265,7 @@ document.addEventListener("click", function(ev){
   if (Date.now() - VO.armed > 4000){ VO.armed = Date.now(); b.textContent = "Clear " + list.length + "? Press again"; setTimeout(function(){ if (b.isConnected) b.textContent = "Clear sessions"; }, 4000); return; }
   VO.armed = 0; saveVisitors([]); b.textContent = "Clear sessions"; voRefresh();
 });
-window.addEventListener("storage", function(ev){ if (ev.key === "dcscope-voices" || ev.key === "dcscope-closed"){ voRefresh(); wordsFill(); } });
+window.addEventListener("storage", function(ev){ if (ev.key === "dcscope-voices" || ev.key === "dcscope-closed"){ voRefresh(); wordsFill(); vlayDraw(); } });
 function sentimentHTML(bare){ if (ST.site !== "mi") return voicesHTML(); return embedHTML("live/sentiment.jpg", "The original Sentiment map: pins and heat for supportive, conditional and concerned remarks, with its filters and discussion list", "The original DataScope. Choose Sentiment map in its bar"); }
 function viewHTML(bare){ if (ST.site !== "mi") return AXO.failed ? '<div class="card stage" data-view="sat"></div>' : axoHTML(); return embedHTML("live/center.jpg", "The original Scenario Editor in Site layout: the data center on the proposed site with its 55 dBA contour, the view menu and the design alternatives", "The original DataScope Scenario Editor, Site layout"); }
 // ---------- words first: what a scenario gives, what it takes, and what nobody knows yet ----------
@@ -3628,7 +3644,8 @@ function sideCam(o){
   var up = (90 - tilt) * Math.PI / 180, hz = H / 2 - foc * Math.min(.85 * Math.tan(up), Math.tan(up - .75 * Math.PI / 180)), st = o.sky.firstChild.style;   // the sky is set down on the horizon, as on the center wall
   o.sky.style.height = Math.max(0, Math.round(hz) + 1) + "px"; o.haze.style.top = Math.max(0, Math.round(hz)) + "px"; o.haze.style.height = Math.round(foc * .04) + "px";
   st.height = Math.round(foc * .66) + "px"; st.backgroundSize = Math.round(foc * Math.PI / 180 * 120) + "px 100%"; st.backgroundPositionX = Math.round(-b * foc * Math.PI / 180 - GV.drift) + "px";
-  if (o === RWB) ribDraw();   // the ribbons follow the picture
+  o.hz = hz; if (o === RWB) ribDraw();   // the ribbons follow the picture
+  else if (!VLR) VLR = setTimeout(function(){ VLR = 0; vlayThreads(); }, 60);   // and the threads of the voices on the left wall
 }
 function rwbNight(){ sideNight(RWB); sideNight(LWB); }
 function sideNight(o){   // day or night as on the center wall, which keeps it in this browser
@@ -3669,10 +3686,42 @@ function sideDraw(o, host){
     map.on("resize", function(){ sideCam(o); });
   }).catch(function(e){ o.loading = false; o.failed = true; if (window.console) console.warn("Side wall landscape unavailable", e); });
 }
+// ---------- the voices float in the place, one layer behind another ----------
+// On the left wall, over the place, the voices stand in three layers: the people in this room, social media and web (the synthetic sample, said to be
+// so on every card) and what the press reported, each with its source. The layer in front is large and sharp; the ones behind it are smaller and
+// softer, as things further off are. The table brings another layer to the front. A voice that has a place of its own (a reported one, or one pinned
+// in a session) is tied by a thread to that place when the wall looks at it; the sample is not, since its places are drawn at random.
+var VLK = [["session", "In this room", "sessions"], ["social", "Social media and web", "synthetic sample"], ["press", "Reported in the press", "each with its source"]];
+function vlayPick(kind){   // a few of each kind, the positions mixed: the newest of the room, and of the others one of each position before a second of any
+  if (kind === "session") return visitors().slice().reverse().slice(0, 2);
+  var src = kind === "press" ? (VOICES[ST.site] || []) : synthetic(), want = kind === "press" ? ["support", "cond", "concern", "concern"] : ["concern", "cond", "support"], used = [], out = [];
+  want.forEach(function(st){ for (var i = 0; i < src.length; i++) if (src[i].s === st && used.indexOf(i) < 0){ used.push(i); out.push(src[i]); return; } });
+  return out;
+}
+function vlayHTML(){
+  var f = ST.vf || 0, h = '<svg class="vth" aria-hidden="true"></svg>';   // the threads lie behind the cards
+  VLK.forEach(function(L, li){ var d = (li - f + 3) % 3, list = vlayPick(L[0]), cards = list.map(function(v){
+      return '<div class="vc"' + (v.ll && !v.syn ? ' data-ll="' + v.ll[1] + ',' + v.ll[0] + '"' : '') + ' style="--c:' + (STANCE[v.s] ? STANCE[v.s][1] : "#33284f") + '">' + esc(v.t) + '<small>' + (v.syn ? "synthetic · " + esc(netName(v.net)) : v.src ? esc(v.src) : "Session · this room") + '</small></div>'; });
+    if (L[0] === "session") while (cards.length < 2) cards.push('<div class="vc empty">Your voice: a position, one sentence, a place.<small>Session · this room</small></div>');
+    h += '<div class="vband d' + d + '" data-kind="' + L[0] + '"><div class="vbn">' + L[1] + '<small>' + L[2] + '</small></div><div class="vcs">' + cards.join("") + '</div></div>'; });
+  return h;
+}
+function vlayDraw(){ var el = $("vlay"); if (!el) return; el.innerHTML = vlayHTML(); vlayThreads(); }
+function vlayFront(){ var el = $("vlay"); if (!el) return; var f = ST.vf || 0; [].forEach.call(el.querySelectorAll(".vband"), function(b, li){ b.className = "vband d" + ((li - f + 3) % 3); }); var sv = el.querySelector(".vth"); if (sv) sv.innerHTML = ""; clearTimeout(VLT); VLT = setTimeout(vlayThreads, 820); }   // the layers change places; the threads come back once they have
+var VLT = 0, VLR = 0;
+function vlayThreads(){   // a thread from a voice to its place, where the wall looks at that place
+  var el = $("vlay"), sv = el && el.querySelector(".vth"), st = el && el.closest(".stage"); if (!sv) return; var map = LWB.map, g = "";
+  if (map && LWB.ready && st.classList.contains("vland") && LWB.el.clientHeight){ var W = LWB.el.clientWidth, Hh = LWB.el.clientHeight, hz = LWB.hz || 0;
+    [].forEach.call(el.querySelectorAll(".vc[data-ll]"), function(c){ var q = c.getAttribute("data-ll").split(","), p; try { p = map.project([+q[0], +q[1]]); } catch(e){ return; }
+      if (!(p.x > 8 && p.x < W - 8 && p.y > hz + 10 && p.y < Hh - 6)) return; var x = 0, y = 0, n = c; while (n && n !== st){ x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } if (n !== st) return;
+      var fs = parseFloat(getComputedStyle(c).fontSize) || 16, x0 = x + c.offsetWidth * .5, y0 = y + c.offsetHeight; if (p.y < y0 + 6) return;
+      g += '<path d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' C' + x0.toFixed(1) + ' ' + (y0 + (p.y - y0) * .5).toFixed(1) + ',' + p.x.toFixed(1) + ' ' + (p.y - (p.y - y0) * .4).toFixed(1) + ',' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + '" style="stroke-width:' + (fs / 11).toFixed(2) + 'px"/><ellipse cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" rx="' + (fs * .5).toFixed(1) + '" ry="' + (fs * .19).toFixed(1) + '"/>'; }); }
+  sv.innerHTML = g;
+}
 function voLand(){   // the left wall: the place, one screen to the left of the center wall, until the title of the voices is pressed
   var st = document.querySelector('.stage[data-view="voices"]'); if (!st) return; var was = st.classList.contains("vland");
   st.classList.toggle("vland", !ST.vo);
-  if (!ST.vo){ var h = st.querySelector(".lwbg"); if (h && !LWB.failed){ try { sideDraw(LWB, h); } catch(e){ LWB.failed = true; if (window.console) console.warn("Left wall landscape failed", e); } } }
+  if (!ST.vo){ var h = st.querySelector(".lwbg"); if (h && !LWB.failed){ try { sideDraw(LWB, h); } catch(e){ LWB.failed = true; if (window.console) console.warn("Left wall landscape failed", e); } } vlayFront(); }
   else if (was){ if (VO.map) VO.map.invalidateSize(false); voThread(); }
 }
 function gvLookTo(b){   // the center wall turns to a bearing it was given, the short way round
@@ -3733,7 +3782,7 @@ function adopt(raw){
     if (o.topic === "all" || PAGES[o.topic]) ST.topic = o.topic;
     if (o.rw === "analysis" || o.rw === "metrics") ST.rw = o.rw;
     if (o.site === "mi" || o.site === "tx") ST.site = o.site;
-    if (typeof o.ag === "boolean") ST.ag = o.ag; if (typeof o.big === "boolean") ST.big = o.big; ST.vo = o.vo === true; ST.wp = o.wp === true; if (typeof o.tod === "number" && isFinite(o.tod)) ST.tod = Math.max(0, Math.min(1, o.tod));
+    if (typeof o.ag === "boolean") ST.ag = o.ag; if (typeof o.big === "boolean") ST.big = o.big; ST.vo = o.vo === true; ST.wp = o.wp === true; ST.vf = o.vf === 1 || o.vf === 2 ? o.vf : 0; if (typeof o.tod === "number" && isFinite(o.tod)) ST.tod = Math.max(0, Math.min(1, o.tod));
     if ([3, 6, 9].indexOf(o.hw) >= 0) ST.hw = o.hw; if ([2, 4, 6].indexOf(o.hb) >= 0) ST.hb = o.hb;
     function pt(q){ return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]) && Math.abs(q[0]) < 30000 && Math.abs(q[1]) < 30000; }
     ST.ear = pt(o.ear) ? [+o.ear[0], +o.ear[1]] : null; ST.pan = pt(o.pan) ? [+o.pan[0], +o.pan[1]] : [0, 0]; var lk0 = ST.look; ST.look = typeof o.look === "number" && isFinite(o.look) ? o.look : null; if (ST.look != null && ST.look !== lk0) gvLookTo(ST.look);
@@ -3838,6 +3887,7 @@ document.addEventListener("click", function(ev){
     return; }
   if ((b = T.closest("[data-ag]"))){ ST.ag = b.getAttribute("data-ag") === "on"; axoKey(); tell(); ctlDraw(); return; }
   if ((b = T.closest("[data-cmore]"))){ CTL.more = !CTL.more; ctlDraw(); var nb = document.querySelector("[data-cmore]"); if (nb) nb.focus(); return; }
+  if ((b = T.closest("[data-vf]"))){ ST.vf = +b.getAttribute("data-vf") || 0; vlayFront(); tell(); ctlDraw(); return; }   // another layer of the voices comes to the front on the left wall
   if ((b = T.closest("[data-wp]"))){ ST.wp = b.getAttribute("data-wp") === "1"; panelsApply(); sndChip(); tell(); ctlDraw(); return; }
   if ((b = T.closest("[data-big]"))){ ST.big = b.getAttribute("data-big") === "big"; render(); tell(); return; }
   if ((b = T.closest("[data-budadd]"))){ var bi = +b.getAttribute("data-budadd"), out0 = PRICED.filter(function(c){ return !fits(c); }), nb = bud().slice(); nb[bi] = r2(nb[bi] + BUDSTEP[bi]); ST.bud = nb;   // adding to the budget: say what it is now and what has come within reach
@@ -4018,7 +4068,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261212-033008";
+var BUILD = "20261212-194508";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
