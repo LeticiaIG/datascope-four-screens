@@ -654,8 +654,11 @@ body.imm .tour{display:flex} body.nopanels .tour{display:none} body.nopanels .ho
 
 /* the listener, and what is added on the table */
 .you{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:grab;pointer-events:auto}
-.you i{order:2;width:18px;height:18px;border-radius:50%;background:#1c2a28;border:3px solid #fbfdfc;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.you b{white-space:nowrap;order:1;font-family:var(--font);font-size:12px;font-weight:700;color:#fff;background:#1c2a28;border-radius:999px;padding:1px 8px}
+.you i{order:2;position:relative;width:24px;height:24px;border-radius:50%;background:var(--accent,#6d55b5);border:4px solid #fff;box-shadow:0 0 0 2px #1c2a28,0 3px 10px rgba(0,0,0,.45)}   /* where you stand has to be found at a glance: a larger point in the accent color, with a ring that goes out from it */
+.you i::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:3px solid var(--accent,#6d55b5);opacity:0;animation:youp 2.2s ease-out infinite;pointer-events:none}
+@keyframes youp{0%{transform:scale(.42);opacity:.9}100%{transform:scale(1.2);opacity:0}}
+@media (prefers-reduced-motion: reduce){ .you i::after{animation:none;opacity:.55;transform:scale(.72)} }
+.you b{white-space:nowrap;order:1;font-family:var(--font);font-size:14px;font-weight:700;color:#fff;background:#1c2a28;border-radius:999px;padding:3px 11px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .youw{background:none;border:0}
 .vhand{width:26px;height:26px;border-radius:50%;background:#fbfdfc;border:3px solid #1c2a28;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:grab;display:grid;place-items:center;pointer-events:auto}
 .vhand::after{content:"";width:9px;height:9px;border:2px solid #1c2a28;border-left-color:transparent;border-radius:50%}
@@ -1715,6 +1718,7 @@ function geoInit(stage){
   var tp = map.createPane("tint"); tp.style.zIndex = 250; tp.style.mixBlendMode = "multiply"; tp.style.pointerEvents = "none";
   GEO.tint = L.rectangle([[-80, -179], [80, 179]], {pane:"tint", stroke:false, fillColor:"#d9e2de", fillOpacity:1, interactive:false}).addTo(map);
   var cp = map.createPane("context"); cp.style.zIndex = 350; cp.style.pointerEvents = "none";
+  var yp = map.createPane("youp"); yp.style.zIndex = 660;   // where you stand lies over the names of the places, so it is never hidden by one
   L.control.scale({metric:false, position:"bottomleft"}).addTo(map);
   lightBase();
   GEO.live = L.layerGroup().addTo(map);
@@ -1761,7 +1765,7 @@ function geoDraw(){
     (ST.x || []).forEach(function(o, i){ var ly = o.k === "trees" ? L.polygon(belt(o.a, o.b, o.v).map(mll), {color:"#3b7a66", weight:1.4, fillColor:"#7db3a8", fillOpacity:.55}) : L.polyline([mll(o.a), mll(o.b)], {color:o.k === "wall" ? "#4f5c58" : "#6f9a5c", weight:o.k === "wall" ? 5 : 10, lineCap:"butt"});
       ly.addTo(g).bindTooltip(OWNS[o.k][0] + " · " + o.v + OWNS[o.k][2] + " · tap to remove", {sticky:true}); ly.on("click", function(ev){ L.DomEvent.stop(ev); ST.x.splice(i, 1); render(); tell(); }); });
     if (OWN.a) L.circleMarker(mll(OWN.a), {radius:6, color:"#1c2a28", weight:2, fillColor:"#fbfdfc", fillOpacity:1, interactive:false}).addTo(g);
-    var you = L.marker(mll(ear()), {draggable:true, zIndexOffset:600, title:"Drag to stand somewhere else", icon:L.divIcon({className:"youw", html:'<div class="you"><i></i><b>You' + (S().open ? ' · ' + Math.round(Math.max(0, heard2(ST).now)) + ' dBA' : '') + '</b></div>', iconSize:[120, 40], iconAnchor:[60, 40]})}).addTo(g);
+    var you = L.marker(mll(ear()), {draggable:true, zIndexOffset:600, pane:GEO.map.getPane("youp") ? "youp" : "markerPane", title:"Drag to stand somewhere else", icon:L.divIcon({className:"youw", html:'<div class="you"><i></i><b>You' + (S().open ? ' · ' + Math.round(Math.max(0, heard2(ST).now)) + ' dBA' : '') + '</b></div>', iconSize:[120, 40], iconAnchor:[60, 40]})}).addTo(g);
     you.on("dragend", function(){ var q = you.getLatLng(), c0 = S().center; standAt([(q.lng - c0[1]) * MXs(), (c0[0] - q.lat) * MY]); });
     // The cone of view: from the listener, the way the center wall looks and as wide as that wall shows (about 61 degrees across, the central field of
     // a person's sight). Its handle turns it, and the center wall turns with it; a wall turned by hand turns the cone.
@@ -4014,7 +4018,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261212-032444";
+var BUILD = "20261212-033008";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
