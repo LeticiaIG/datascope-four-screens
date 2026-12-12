@@ -271,6 +271,19 @@ a.lab{text-decoration:none}
 .vsum{margin:0;padding:0 .9rem .6rem;font-size:.76rem;font-weight:600;color:var(--muted)}
 .vleft .vadd{position:relative} .vadd h3{padding-right:1.6rem}
 .vclose{position:absolute;top:.45rem;right:.5rem;width:1.7rem;height:1.7rem;display:grid;place-items:center;font:inherit;font-size:1.25rem;line-height:1;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer} .vclose:hover,.vclose:focus-visible{background:var(--sunk);color:var(--ink)}
+/* The left wall carries the place on, one screen to the left of the center wall. The voices are under it and open from their title. */
+.stage[data-view="voices"] > .lwbg{display:none;position:absolute;inset:0;z-index:5;overflow:hidden;background:linear-gradient(#7fb1e4 0,#cfe2f1 30%,#eaf2f6 37.6%,#c2d3a6 38%,#a8c292 100%)}
+.stage[data-view="voices"].vland > .lwbg{display:block}
+.stage[data-view="voices"].vland > :not(.lwbg):not(.vtitle):not(.lwattr){visibility:hidden}
+.vtitle,.vback{position:absolute;z-index:6;display:none;align-items:baseline;gap:.3em;font:inherit;border:0;cursor:pointer}
+.vtitle{left:2rem;top:5.2rem;padding:.05em .18em;background:none;font-family:"Instrument Serif","Times New Roman",serif;font-size:5.4rem;font-weight:400;line-height:1;letter-spacing:-.015em;color:#33284f;text-shadow:0 0 22px #ffffffd9,0 1px 2px #ffffff80;border-radius:.2em}
+.vtitle i,.vback i{font-style:normal} .vtitle i{font-size:.5em;opacity:.75;transform:translateY(-.25em)}
+.vtitle:hover,.vtitle:focus-visible{background:#ffffff59;outline:none} .vtitle:focus-visible{box-shadow:0 0 0 3px #6d55b5}
+.stage.vland > .vtitle{display:inline-flex} .stage.vland.lnight > .vtitle{color:#f1ecff;text-shadow:0 0 22px #0a142ccc}
+.vback{left:50%;bottom:1.1rem;transform:translateX(-50%);font-size:.86rem;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;background:var(--surface);color:var(--ink);box-shadow:0 6px 22px rgba(20,40,34,.16)}
+.stage[data-view="voices"]:not(.vland) > .vback{display:inline-flex} .vback:focus-visible{outline:3px solid #6d55b5;outline-offset:2px}
+.lwattr{display:none;position:absolute;z-index:6;left:1.6rem;bottom:4px;margin:0;font-size:9px;line-height:12px;font-weight:600;white-space:nowrap;color:#0d0e0f;background:#f4f2eab8;border-radius:3px;padding:0 5px} .lwattr a{color:inherit}
+.stage.vland.land > .lwattr{display:block}
 .vopen{position:absolute;z-index:2;left:.9rem;top:4.6rem;display:none;font:inherit;font-size:.86rem;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;background:var(--surface);color:var(--ink);box-shadow:0 6px 22px rgba(20,40,34,.16);cursor:pointer}
 .stage.vclosed .vleft{display:none} .stage.vclosed .vopen:not(.r){display:inline-flex}
 .vopen.r{left:auto;right:.9rem} .stage.vrclosed .vpanel{display:none} .stage.vrclosed .vopen.r{display:inline-flex}
@@ -1304,7 +1317,7 @@ function priceWords(p, yr){ return !p[0] && !p[1] ? "no extra cost" : (p[0] ? mo
 function shortWords(sh){ return (sh[0] ? money(sh[0]) + " upfront" : "") + (sh[0] && sh[1] ? " and " : "") + (sh[1] ? money(sh[1]) + " a year" : "") + " short"; }
 function overBudget(){ var l = leftOf(ST); return l[0] < 0 || l[1] < 0; }
 var CH = ["design", "technology", "energy", "benefits"];
-var ST = {d:"D1", t:"T1", e:"E1", b:{B1:true, B2:false, B3:false, B4:false}, ch:"design", topic:"all", px:0, pz:0, rot:0, rw:"analysis", site:"mi", ag:true, big:false, hw:6, hb:4, x:[], ear:null, pan:[0, 0], bud:null, pr:{}, look:null};   // look: the way the center wall faces once someone has turned it, for the wall beside it   // bud, pr: the budget and the prices once someone changes them on the table   // hw, hb: wall and berm heights set on the table; x: what was added there; ear: where the listener stands   // site: mi = Allen Park, Michigan; tx = College Station, Texas   // rw: what the right wall shows in the room view
+var ST = {d:"D1", t:"T1", e:"E1", b:{B1:true, B2:false, B3:false, B4:false}, ch:"design", topic:"all", px:0, pz:0, rot:0, rw:"analysis", site:"mi", ag:true, big:false, hw:6, hb:4, x:[], ear:null, pan:[0, 0], bud:null, pr:{}, look:null, vo:false};   // vo: the voices are open on the left wall; until they are asked for it carries the place on   // look: the way the center wall faces once someone has turned it, for the wall beside it   // bud, pr: the budget and the prices once someone changes them on the table   // hw, hb: wall and berm heights set on the table; x: what was added there; ear: where the listener stands   // site: mi = Allen Park, Michigan; tx = College Station, Texas   // rw: what the right wall shows in the room view
 // The site, in metres: x runs east, z runs south. One list feeds the 3D model, the plan's labels and the measurements.
 var PARCEL = {x0:-156, x1:156, z0:-54, z1:50};
 var RIVER = [[-560, -96], [-340, -130], [-190, -104], [-60, -142], [70, -108], [200, -144], [340, -112], [560, -152]];
@@ -2056,14 +2069,17 @@ function voThread(fresh){
 }
 document.addEventListener("scroll", function(ev){ if (ev.target && ev.target.classList && ev.target.classList.contains("vlist") && VO.selV) voThread(); }, true);
 window.addEventListener("resize", function(){ if (VO.selV) voThread(); });
-document.addEventListener("click", function(ev){ var T = ev.target; if (!T || !T.closest) return; var b = T.closest("[data-vl]");
+document.addEventListener("click", function(ev){ var T = ev.target; if (!T || !T.closest) return; var b = T.closest("[data-vo]");
+  if (b){ ST.vo = b.getAttribute("data-vo") === "1"; tell(); voLand(); return; }   // the title on the left wall opens the voices; "The place" puts them away again
+  b = T.closest("[data-vl]");
   if (b){ VF.left = b.getAttribute("data-vl") === "1"; var st = b.closest('.stage[data-view="voices"]'); if (st) st.classList.toggle("vclosed", !VF.left); return; }
   if ((b = T.closest("[data-vr]"))){ VF.right = b.getAttribute("data-vr") === "1"; var sr = b.closest('.stage[data-view="voices"]'); if (sr) sr.classList.toggle("vrclosed", !VF.right); voThread(); return; }   // and so can the list of voices on the right   // the panel on the left can be put away, to see the map whole
   var c = T.closest(".vlist .vcard[data-vi]"); if (c && !T.closest("a")) voSelect(+c.getAttribute("data-vi"), "list"); });
 document.addEventListener("keydown", function(ev){ if ((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.matches && ev.target.matches(".vlist .vcard[data-vi]")){ ev.preventDefault(); voSelect(+ev.target.getAttribute("data-vi"), "list"); } });
 function sessName(){ try { return (localStorage.getItem("dcscope-session") || "").slice(0, 40); } catch(e){ return ""; } }
+var LWATTR = '<p class="lwattr">Imagery © Esri, Vantor, Earthstar Geographics, GIS User Community. Buildings © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://openmaptiles.org/">OpenMapTiles</a>, <a href="https://openfreemap.org/">OpenFreeMap</a></p>';
 function voicesHTML(){
-  return '<div class="card stage' + (VF.left === false ? " vclosed" : "") + (VF.right === false ? " vrclosed" : "") + '" data-view="voices"><button type="button" class="vopen" data-vl="1">Add your voice +</button><button type="button" class="vopen r" data-vr="1">Voices +</button><div class="vleft"><form class="vadd" id="vadd" autocomplete="off"><button type="button" class="vclose" data-vl="0" aria-label="Close this panel" title="Close">×</button><h3>Add your voice</h3>' +
+  return '<div class="card stage' + (VF.left === false ? " vclosed" : "") + (VF.right === false ? " vrclosed" : "") + (ST.vo ? "" : " vland") + '" data-view="voices"><div class="lwbg" aria-hidden="true"></div><button type="button" class="vtitle" data-vo="1" aria-label="Open the voices">Voices<i aria-hidden="true">+</i></button><button type="button" class="vback" data-vo="0">The place<i aria-hidden="true">×</i></button>' + LWATTR + '<button type="button" class="vopen" data-vl="1">Add your voice +</button><button type="button" class="vopen r" data-vr="1">Voices +</button><div class="vleft"><form class="vadd" id="vadd" autocomplete="off"><button type="button" class="vclose" data-vl="0" aria-label="Close this panel" title="Close">×</button><h3>Add your voice</h3>' +
     '<p class="vhint" id="vwhere">' + MARKS[Math.min(2, VO.pts.length)] + '</p>' +
     '<div class="stances" role="radiogroup" aria-label="Your position">' + Object.keys(STANCE).map(function(k){ return '<label style="--c:' + STANCE[k][1] + '"><input type="radio" name="vs" value="' + k + '"><span>' + STANCE[k][0] + '</span></label>'; }).join("") + '</div>' +
     '<textarea name="vt" maxlength="160" placeholder="One sentence: your opinion" aria-label="Your sentence"></textarea>' +
@@ -2919,7 +2935,7 @@ function gvCam(){   // put the eye where the listener is
   var th = GV.tilt * Math.PI / 180, br = GV.b * Math.PI / 180, run = GV.h * Math.tan(th), c = ll(q[0] + Math.sin(br) * run, q[1] - Math.cos(br) * run), foc = (AXO.el.clientHeight || 600) / 2 / Math.tan(GVFOV * Math.PI / 360);
   // the map is centred on the ground the eye looks at; the zoom is the one that leaves the eye GV.h metres up (MapLibre's own helper lifts the centre off the ground above 84 degrees)
   try { map.jumpTo({center:[c[1], c[0]], elevation:0, bearing:GV.b, pitch:GV.tilt, roll:0, zoom:Math.log2(foc * 40030173.6 * Math.cos(c[0] * Math.PI / 180) * Math.cos(th) / (GV.h * 512))}); } catch(e){ if (window.console) console.warn("Ground view", e); }
-  GV.dirty = true; if (RWB.map) rwbCam();   // the wall beside it carries the same view on
+  GV.dirty = true; if (RWB.map || LWB.map) rwbCam();   // the wall beside it carries the same view on
 }
 // From the ground the land is the aerial photograph laid over the pale map as a wash (darks lifted, contrast down): a middle point between the drawn map and the raw photograph, soft as if painted.
 // Seen from very low (2 m) a flat photograph stretches towards the horizon; the fog of the sky takes the far part of it.
@@ -3478,57 +3494,70 @@ function metricsHTML(bare){
 // listener and the way that wall was last turned from the shared state, and day or night from what that wall last saved. The ground is the aerial
 // photograph lying flat, the rings are the model's (only where the sound is computed), the plant and OpenStreetMap's buildings stand up, the sky is
 // scenery. If the map cannot load, a drawn sky and ground stay.
-var RWB = {map:null, el:null, ready:false, loading:false, failed:false, key:null, sky:null, haze:null};
+// The walls beside the center wall carry its view on: the right wall one screen to the right, the left wall one screen to the left, so the three
+// together are one look at the place. Each is a map of its own, with the same ground, sky and painted look.
+var RWB = {map:null, el:null, ready:false, loading:false, failed:false, key:null, sky:null, haze:null, side:1, sel:".rwbg", up:".measure", nc:"night"};
+var LWB = {map:null, el:null, ready:false, loading:false, failed:false, key:null, sky:null, haze:null, side:-1, sel:".lwbg", up:".stage", nc:"lnight"};
 function rwbEye(){
   if (AXO.map && AXO.el && AXO.el.isConnected && gvOn() && GV.pos) return {p:GV.pos, b:GV.b, h:GV.h};
   var h = 30, q = ear(); try { var g = JSON.parse(localStorage.getItem("dcscope-gv") || "null"); if (g && GVH.indexOf(g.h) >= 0) h = g.h; } catch(e){}
   return {p:q, b:ST.look != null ? ST.look : gvFace(q), h:h};
 }
-function rwbCam(){
-  var map = RWB.map, el = RWB.el; if (!map || !RWB.ready || !el.isConnected) return; var H = el.clientHeight, W = el.clientWidth; if (!H || !W) return;
-  var e = rwbEye(), tilt = GVTILT[e.h] || 84, foc = H / 2 / Math.tan(GVFOV * Math.PI / 360), b = e.b + 2 * Math.atan(W / 2 / foc) * 180 / Math.PI;   // one screen to the right
+function rwbCam(){ sideCam(RWB); sideCam(LWB); }
+function sideCam(o){
+  var map = o.map, el = o.el; if (!map || !o.ready || !el.isConnected) return; var H = el.clientHeight, W = el.clientWidth; if (!H || !W) return;
+  var e = rwbEye(), tilt = GVTILT[e.h] || 84, foc = H / 2 / Math.tan(GVFOV * Math.PI / 360), b = e.b + o.side * 2 * Math.atan(W / 2 / foc) * 180 / Math.PI;   // one screen to the right, or to the left
   var th = tilt * Math.PI / 180, br = b * Math.PI / 180, run = e.h * Math.tan(th), c = ll(e.p[0] + Math.sin(br) * run, e.p[1] - Math.cos(br) * run);
   try { map.jumpTo({center:[c[1], c[0]], elevation:0, bearing:b, pitch:tilt, roll:0, zoom:Math.log2(foc * 40030173.6 * Math.cos(c[0] * Math.PI / 180) * Math.cos(th) / (e.h * 512))}); } catch(err){ if (window.console) console.warn("Right wall landscape", err); return; }
-  var up = (90 - tilt) * Math.PI / 180, hz = H / 2 - foc * Math.min(.85 * Math.tan(up), Math.tan(up - .75 * Math.PI / 180)), st = RWB.sky.firstChild.style;   // the sky is set down on the horizon, as on the center wall
-  RWB.sky.style.height = Math.max(0, Math.round(hz) + 1) + "px"; RWB.haze.style.top = Math.max(0, Math.round(hz)) + "px"; RWB.haze.style.height = Math.round(foc * .04) + "px";
+  var up = (90 - tilt) * Math.PI / 180, hz = H / 2 - foc * Math.min(.85 * Math.tan(up), Math.tan(up - .75 * Math.PI / 180)), st = o.sky.firstChild.style;   // the sky is set down on the horizon, as on the center wall
+  o.sky.style.height = Math.max(0, Math.round(hz) + 1) + "px"; o.haze.style.top = Math.max(0, Math.round(hz)) + "px"; o.haze.style.height = Math.round(foc * .04) + "px";
   st.height = Math.round(foc * .66) + "px"; st.backgroundSize = Math.round(foc * Math.PI / 180 * 120) + "px 100%"; st.backgroundPositionX = Math.round(-b * foc * Math.PI / 180 - GV.drift) + "px";
-  ribDraw();   // the ribbons follow the picture
+  if (o === RWB) ribDraw();   // the ribbons follow the picture
 }
-function rwbNight(){   // day or night as on the center wall, which keeps it in this browser
-  if (!RWB.el) return; var n = false; try { n = !!localStorage.getItem("dcscope-night"); } catch(e){} if (AXO.map) n = !!AXO.night;
-  RWB.el.classList.toggle("night", n); var m = RWB.el.closest(".measure"); if (m) m.classList.toggle("night", n);
+function rwbNight(){ sideNight(RWB); sideNight(LWB); }
+function sideNight(o){   // day or night as on the center wall, which keeps it in this browser
+  if (!o.el) return; var n = false; try { n = !!localStorage.getItem("dcscope-night"); } catch(e){} if (AXO.map) n = !!AXO.night;
+  o.el.classList.toggle("night", n); var m = o.el.closest(o.up); if (m) m.classList.toggle(o.nc, n);
 }
-function rwbSync(){
-  var map = RWB.map, s = S(); if (!map || !RWB.ready) return;
+function rwbSync(){ sideSync(RWB); sideSync(LWB); }
+function sideSync(o){
+  var map = o.map, s = S(); if (!map || !o.ready) return;
   var key = JSON.stringify([ST.site, ST.d, ST.t, ST.e, ST.px, ST.pz, ST.rot, ST.x, ST.big, ST.hw, ST.hb, gvOn()]);
-  if (RWB.key !== key){ RWB.key = key; var rings = [];
+  if (o.key !== key){ o.key = key; var rings = [];
     if (s.open){ var sc = acScene(ST); rings = [40, 45, 50, 55, 60, 65].map(function(L){ return {L:L, pts:contour(L, sc)}; }).filter(function(r){ return r.pts.some(function(p){ return Math.hypot(p[0] - sc.src[1].p[0], p[1] - sc.src[1].p[1]) > 25; }); }); }
     map.getSource("ring").setData(gj(rings.map(function(r){ return poly(r.pts.map(function(p){ return ll(p[0], p[1]); }), {k:r.L}); }))); map.getSource("dc").setData(gj(dcBlocks())); }
-  rwbNight(); rwbCam();
+  sideNight(o); sideCam(o);
 }
-function rwbDraw(host){
-  if (RWB.failed) return;
-  if (RWB.map){ if (RWB.el.parentNode !== host) host.appendChild(RWB.el); if (RWB.ready) host.parentNode.classList.add("land"); RWB.map.resize(); rwbSync(); rwbNight(); return; }
-  if (RWB.loading) return; RWB.loading = true;
+function rwbDraw(host){ sideDraw(RWB, host); }
+function sideDraw(o, host){
+  if (o.failed) return;
+  if (o.map){ if (o.el.parentNode !== host) host.appendChild(o.el); if (o.ready) host.parentNode.classList.add("land"); o.map.resize(); sideSync(o); sideNight(o); return; }
+  if (o.loading) return; o.loading = true;
   glLib().then(function(){ return lightStyle().catch(function(){ return null; }); }).then(function(light){
-    RWB.loading = false; var h = document.querySelector(".rwbg"); if (!h || RWB.map) return;
-    var s = S(), el = RWB.el = document.createElement("div"); el.className = "geomap axo gv rwmap"; h.appendChild(el);
+    o.loading = false; var h = document.querySelector(o.sel); if (!h || o.map) return;
+    var s = S(), el = o.el = document.createElement("div"); el.className = "geomap axo gv rwmap"; h.appendChild(el);
     var st = axoStyle(light); GVPAINT.forEach(function(p){ st.layers.forEach(function(l){ if (l.id === p[0]) l.paint[p[1]] = p[3]; }); });   // the colors of the ground view
-    var map = RWB.map = new maplibregl.Map({container:el, style:st, center:[s.center[1], s.center[0]], zoom:15, pitch:60, maxPitch:89, maxZoom:24, fadeDuration:0, interactive:false, attributionControl:false, canvasContextAttributes:{antialias:true}});
+    var map = o.map = new maplibregl.Map({container:el, style:st, center:[s.center[1], s.center[0]], zoom:15, pitch:60, maxPitch:89, maxZoom:24, fadeDuration:0, interactive:false, attributionControl:false, canvasContextAttributes:{antialias:true}});
     try { map.setVerticalFieldOfView(GVFOV); } catch(e){}
-    var sk = RWB.sky = document.createElement("div"); sk.className = "gsky"; sk.innerHTML = "<i></i>"; el.appendChild(sk); var hzd = RWB.haze = document.createElement("div"); hzd.className = "ghaze"; el.appendChild(hzd);
-    var gn = document.createElement("div"); gn.className = "gnight"; el.appendChild(gn); rwbNight();
+    var sk = o.sky = document.createElement("div"); sk.className = "gsky"; sk.innerHTML = "<i></i>"; el.appendChild(sk); var hzd = o.haze = document.createElement("div"); hzd.className = "ghaze"; el.appendChild(hzd);
+    var gn = document.createElement("div"); gn.className = "gnight"; el.appendChild(gn); sideNight(o);
     map.on("load", function(){
       map.addSource("ring", {type:"geojson", data:gj([])}); map.addSource("dc", {type:"geojson", data:gj([])});
       map.addSource("photo", {type:"raster", tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize:256, maxzoom:16});
       var under = map.getLayer("bld") ? "bld" : undefined;
       map.addLayer({id:"photo", type:"raster", source:"photo", paint:{"raster-fade-duration":0, "raster-opacity":.42, "raster-saturation":-.05, "raster-contrast":-.34, "raster-brightness-min":.42, "raster-brightness-max":1}}, under);   // between the drawn map and the raw photograph: the photograph laid over the pale ground as a wash, its darks lifted and its contrast taken down, so the real fields and roads show softly, as if painted
       map.addLayer({id:"dc", type:"fill-extrusion", source:"dc", paint:{"fill-extrusion-color":["get", "c"], "fill-extrusion-height":["get", "h"], "fill-extrusion-base":["get", "b"], "fill-extrusion-opacity":1}});
-      if (PAINT){ paintDefs(); RWB.el.classList.add("paint"); if (map.getLayer("photo")) PAINTPH.forEach(function(p){ map.setPaintProperty("photo", p[0], p[1]); }); }   // the same painted look as the center wall
-      RWB.ready = true; var o = RWB.el.closest(".measure"); if (o) o.classList.add("land"); rwbSync();
+      if (PAINT){ paintDefs(); o.el.classList.add("paint"); if (map.getLayer("photo")) PAINTPH.forEach(function(p){ map.setPaintProperty("photo", p[0], p[1]); }); }   // the same painted look as the center wall
+      o.ready = true; var up = o.el.closest(o.up); if (up) up.classList.add("land"); sideSync(o);
     });
-    map.on("resize", rwbCam);
-  }).catch(function(e){ RWB.loading = false; RWB.failed = true; if (window.console) console.warn("Right wall landscape unavailable", e); });
+    map.on("resize", function(){ sideCam(o); });
+  }).catch(function(e){ o.loading = false; o.failed = true; if (window.console) console.warn("Side wall landscape unavailable", e); });
+}
+function voLand(){   // the left wall: the place, one screen to the left of the center wall, until the title of the voices is pressed
+  var st = document.querySelector('.stage[data-view="voices"]'); if (!st) return; var was = st.classList.contains("vland");
+  st.classList.toggle("vland", !ST.vo);
+  if (!ST.vo){ var h = st.querySelector(".lwbg"); if (h && !LWB.failed){ try { sideDraw(LWB, h); } catch(e){ LWB.failed = true; if (window.console) console.warn("Left wall landscape failed", e); } } }
+  else if (was){ if (VO.map) VO.map.invalidateSize(false); voThread(); }
 }
 function gvLookTo(b){   // the center wall turns to a bearing it was given, the short way round
   if (b == null || !isFinite(b)) return; var d = ((b - GV.b) % 360 + 540) % 360 - 180; if (Math.abs(d) < .5) return; GV.auto = false; GV.bTo = GV.b + d; AXO.hold = performance.now() + 6000;
@@ -3547,7 +3576,7 @@ function render(){
   var own = (VIEW === "sentiment" || VIEW === "view") && ST.site === "mi", shown = main.getAttribute("data-shown"), key = VIEW + "|" + ST.site;
   $("sites").innerHTML = ["mi", "tx"].map(function(k){ return '<button type="button" data-site="' + k + '" aria-pressed="' + (ST.site === k) + '">' + SITES[k].name + '</button>'; }).join("");
   document.body.classList.toggle("inroom", VIEW === "all"); document.body.classList.toggle("embed", own && LIVE);
-  if (shown === key && (own || VIEW === "sentiment")){ if (!own && VO.map) panSync(VO.map); return; }   // the embedded original keeps running; nothing on it follows the choices made here
+  if (shown === key && (own || VIEW === "sentiment")){ if (!own && VO.map) panSync(VO.map); if (!own) voLand(); return; }   // the embedded original keeps running; nothing on it follows the choices made here
   function right(){ return '<a class="lab" href="#analysis">Right wall · Live analysis</a>' + mini("analysis"); }
   function table(){ return '<a class="lab" href="#editor">Table · Scenario Editor</a>' + mini("editor"); }
   if (VIEW === "all" && shown === key && main.querySelector(".scr.wr")){ main.querySelector(".scr.wr").innerHTML = right(); main.querySelector(".scr.tb").innerHTML = table(); }   // the two embedded screens are left alone, so they do not reload
@@ -3565,7 +3594,7 @@ function render(){
   var ss = main.querySelector('.stage[data-view="sat"]'); if (ss && window.L){ try { satDraw(ss); } catch(e){ if (window.console) console.warn("Aerial view failed", e); } }
   var gs = main.querySelector('.stage[data-view="geo"]'); if (gs){ try { geoInit(gs); gs.insertBefore(GEO.el, gs.firstChild); GEO.map.invalidateSize(false); geoSite(); panSync(GEO.map); geoDraw(); } catch(e){ if (window.console) console.warn("Map failed", e); GEO.failed = true; return render(); } }
   var bg = main.querySelector(".measure.simple > .rwbg"); if (bg && !RWB.failed){ try { rwbDraw(bg); } catch(e){ RWB.failed = true; if (window.console) console.warn("Right wall landscape failed", e); } }
-  fit(); wordsFill(); cancelAnimationFrame(agRaf); agRaf = requestAnimationFrame(drawAgents); if (keep && $(keep)) $(keep).focus();
+  fit(); voLand(); wordsFill(); cancelAnimationFrame(agRaf); agRaf = requestAnimationFrame(drawAgents); if (keep && $(keep)) $(keep).focus();
 }
 function fit(){
   var room = document.querySelector("#main > .room");   // the room, 5880 px wide and 1950 px tall as drawn, takes the largest size that fits under the bar
@@ -3585,7 +3614,7 @@ function adopt(raw){
     if (o.topic === "all" || PAGES[o.topic]) ST.topic = o.topic;
     if (o.rw === "analysis" || o.rw === "metrics") ST.rw = o.rw;
     if (o.site === "mi" || o.site === "tx") ST.site = o.site;
-    if (typeof o.ag === "boolean") ST.ag = o.ag; if (typeof o.big === "boolean") ST.big = o.big;
+    if (typeof o.ag === "boolean") ST.ag = o.ag; if (typeof o.big === "boolean") ST.big = o.big; ST.vo = o.vo === true;
     if ([3, 6, 9].indexOf(o.hw) >= 0) ST.hw = o.hw; if ([2, 4, 6].indexOf(o.hb) >= 0) ST.hb = o.hb;
     function pt(q){ return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]) && Math.abs(q[0]) < 30000 && Math.abs(q[1]) < 30000; }
     ST.ear = pt(o.ear) ? [+o.ear[0], +o.ear[1]] : null; ST.pan = pt(o.pan) ? [+o.pan[0], +o.pan[1]] : [0, 0]; var lk0 = ST.look; ST.look = typeof o.look === "number" && isFinite(o.look) ? o.look : null; if (ST.look != null && ST.look !== lk0) gvLookTo(ST.look);
@@ -3760,7 +3789,7 @@ function filmGo(){
   function type(el, text, ms){ return new Promise(function(done){ var i = 0; (function k(){ el.value = text.slice(0, ++i); el.dispatchEvent(new Event("input", {bubbles:true})); if (i < text.length) setTimeout(k, ms / text.length); else done(); })(); }); }
   (async function(){
     // the same start every time: College Station, the conventional campus, solar bought with what is left, no benefit yet, nobody walking about
-    ST.site = "tx"; ST.d = "D1"; ST.t = "T1"; ST.e = "E2"; ST.b = {B1:false, B2:false, B3:false, B4:false}; ST.ag = false; ST.ear = null; ST.pan = [0, 0]; ST.look = null; ST.x = []; setPose(0, 0, 0);
+    ST.site = "tx"; ST.d = "D1"; ST.t = "T1"; ST.e = "E2"; ST.b = {B1:false, B2:false, B3:false, B4:false}; ST.ag = false; ST.ear = null; ST.pan = [0, 0]; ST.look = null; ST.x = []; ST.vo = false; setPose(0, 0, 0);
     MD.focus = null; MD.freeze = null; MD.open = false; MD.pin = false; VO.sel = null; VO.selV = null; VF.left = true; VF.right = true; night(false); tell();
     if (FPART){ await filmPart(FPART, {wait:wait, until:until, view:view, night:night, type:type, glide:glide}); try { if (saved == null) localStorage.removeItem("dcscope-voices"); else localStorage.setItem("dcscope-voices", saved); } catch(e){} document.documentElement.setAttribute("data-film", "over"); return; }
     // 1 · the place, at a person's height
@@ -3780,7 +3809,7 @@ function filmGo(){
     say("None of this is free. The developer’s offer to the community is one fixed sum. Every choice takes a layer of it, and what goes to one cannot go to another."); await view("analysis");
     await wait(2800); rwOpen(true, true); await wait(2800); choose("B4"); await wait(6400); MD.focus = "D"; wordsFill(); await wait(4400); MD.focus = null; wordsFill(); await wait(500);
     // 6 · your voice, and where the town stands
-    say("Then you say what you think, in one sentence, and see where the town stands."); rwOpen(false, false); await view("sentiment"); await wait(1500);
+    say("Then you say what you think, in one sentence, and see where the town stands."); rwOpen(false, false); ST.vo = true; await view("sentiment"); await wait(1500);
     var f = $("vadd"); if (f){ var r = f.querySelector('input[name="vs"][value="cond"]'); if (r){ r.checked = true; r.dispatchEvent(new Event("change", {bubbles:true})); }
       await type(f.vt, "Fine by me, if it is quiet at night and it hires here.", 2600); await wait(600); var go = f.querySelector(".vgo"); if (go && !go.disabled) go.click(); }
     await wait(1600); if (VO.list && VO.list.length > 2) voSelect(2, "list"); await wait(4200); voSelect(null);
@@ -3806,7 +3835,8 @@ async function filmPart(n, h){
   function chip(re){ return [].filter.call(document.querySelectorAll(".vchip"), function(c){ return re.test(c.textContent.trim()); })[0]; }
   function onMap(ll0){ var p = VO.map.latLngToContainerPoint(ll0), r = VO.el.getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; }
   if (n === 1){   // read the voices that are there, then add your own and see it arrive
-    await h.view("sentiment"); await h.until(function(){ return VO.map && VO.list && VO.list.length; }, 8000); await wait(1400);
+    await h.view("sentiment"); await h.until(function(){ return VO.map && VO.list && VO.list.length; }, 8000); await wait(2200);
+    if (!ST.vo){ await press(".vtitle", 1000); await wait(1500); }   // the wall shows the place; the title opens the voices
     var i1 = 1, i2 = 4, q1 = ptsOf(VO.list[i1])[0], q2 = ptsOf(VO.list[i2])[0];
     if (q1){ await go(onMap(q1), 900); cur.classList.add("dn"); await wait(170); cur.classList.remove("dn"); voSelect(i1, "map"); await wait(2200); }
     if (q2){ await go(onMap(q2), 900); cur.classList.add("dn"); await wait(170); cur.classList.remove("dn"); voSelect(i2, "map"); await wait(2000); } voSelect(null);
@@ -3861,7 +3891,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261210-013701";
+var BUILD = "20261212-025640";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
