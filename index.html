@@ -5,16 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inhabit the Bargain · Four Screens</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500;600;700;800;900&family=Jost:wght@300;400;500&family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<!-- One typeface for every word: a plain, light grotesque (Inter, under the SIL Open Font License, kept in fonts/). The weights are set one step
+     lighter than they are asked for, so the whole page is quiet and thin without a rule having to change. -->
+<style>
+@font-face{font-family:"Bargain Sans";font-style:normal;font-weight:100 300;font-display:swap;src:url(fonts/inter-latin-200-normal.woff2) format("woff2")}
+@font-face{font-family:"Bargain Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Bargain Sans";font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Bargain Sans";font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+</style>
 <style>
 /* Layout idea: the Scenario Editor's screen, repeated. One large picture of the site, a floating list of alternatives at top right, a live analysis bar underneath. Light only. */
 :root{
   color-scheme:light;
   --bg:#dfe8e3; --surface:#fbfdfc; --sunk:#eef3f0; --ink:#1c2a28; --muted:#5d6d69; --line:#d2dcd7;
   --accent:#3b7a66; --accent-soft:#dcebe4; --warn:#b07a12; --over:#b5534a;
-  --font:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif; --r:18px; --gap:12px;
+  --font:"Bargain Sans","Helvetica Neue",Helvetica,Arial,sans-serif; --r:18px; --gap:12px;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -27,8 +32,8 @@ h2{margin:0;font-size:1.05rem;font-weight:700}
 
 .top{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:30;padding:.4rem .55rem;display:flex;align-items:center;gap:.9rem;max-width:calc(100% - 20px);box-shadow:0 4px 18px rgba(20,40,34,.18)}
 .main > .stage{border:0;border-radius:0;box-shadow:none}
-.brand{color:inherit;text-decoration:none;font-weight:700;font-size:1.45rem;letter-spacing:-.03em;padding-left:.3rem;white-space:nowrap}
-@media (max-width:1000px){ .brand{font-size:1.05rem;line-height:.92;white-space:normal;max-width:5.4em;flex:0 0 auto} .top{gap:.6rem} }   /* on a narrow screen the name goes on two lines, so the screens can still be chosen */
+.brand{color:inherit;text-decoration:none;font-weight:700;font-size:1.12rem;letter-spacing:-.02em;padding-left:.3rem;white-space:nowrap}
+@media (max-width:1000px){ .brand{font-size:.92rem;line-height:1;white-space:normal;max-width:5.4em;flex:0 0 auto} .top{gap:.6rem} }   /* on a narrow screen the name goes on two lines, so the screens can still be chosen */
 .tabs{display:flex;gap:4px;background:var(--sunk);border-radius:12px;padding:4px;overflow-x:auto}
 .tab{font-weight:600;font-size:.9rem;color:var(--muted);border-radius:9px;padding:.4rem .8rem;text-decoration:none;white-space:nowrap}
 .tab[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -276,7 +281,7 @@ a.lab{text-decoration:none}
 .stage[data-view="voices"].vland > .lwbg{display:block}
 .stage[data-view="voices"].vland > :not(.lwbg):not(.vtitle):not(.lwattr):not(.vlay){visibility:hidden}
 .vtitle,.vback{position:absolute;z-index:6;display:none;align-items:baseline;gap:.3em;font:inherit;border:0;cursor:pointer}
-.vtitle{left:2rem;top:5rem;padding:.05em .18em;background:none;font-family:"Instrument Serif","Times New Roman",serif;font-size:3.1rem;font-weight:400;line-height:1;letter-spacing:-.015em;color:#33284f;text-shadow:0 0 22px #ffffffd9,0 1px 2px #ffffff80;border-radius:.2em}
+.vtitle{left:2rem;top:5rem;padding:.05em .18em;background:none;font-family:var(--font);font-size:2.3rem;font-weight:400;line-height:1;letter-spacing:-.015em;color:#33284f;text-shadow:0 0 22px #ffffffd9,0 1px 2px #ffffff80;border-radius:.2em}
 .vtitle i,.vback i{font-style:normal} .vtitle i{font-size:.5em;opacity:.75;transform:translateY(-.25em)}
 .vtitle:hover,.vtitle:focus-visible{background:#ffffff59;outline:none} .vtitle:focus-visible{box-shadow:0 0 0 3px #6d55b5}
 .stage.vland > .vtitle{display:inline-flex} .stage.vland.lnight > .vtitle{color:#f1ecff;text-shadow:0 0 22px #0a142ccc}
@@ -287,7 +292,7 @@ a.lab{text-decoration:none}
 @media (prefers-reduced-motion: reduce){ .stage.vland > .vlay,.stage.vland > .vtitle,.stage.vland.voff > .vlay,.stage.vland.voff > .vtitle{transition:none} }
 .vband{position:absolute;left:0;right:0;top:var(--y);display:flex;align-items:flex-start;font-size:calc(1rem * var(--s));filter:blur(var(--bl));opacity:var(--op);transition:top .75s cubic-bezier(.3,.7,.2,1),font-size .75s cubic-bezier(.3,.7,.2,1),filter .75s,opacity .75s}
 .vband.d0{--y:70.5%;--s:1.06;--bl:0px;--op:1} .vband.d1{--y:50.2%;--s:.8;--bl:.35px;--op:.96} .vband.d2{--y:35.3%;--s:.6;--bl:.9px;--op:.9}
-.vbn{flex:0 0 21%;box-sizing:border-box;padding-left:2.5em;font-family:"Instrument Serif","Times New Roman",serif;font-size:2.85em;line-height:1;letter-spacing:-.01em;color:#33284f;text-shadow:0 0 .5em #ffffffd9}
+.vbn{flex:0 0 21%;box-sizing:border-box;padding-left:2.5em;font-family:var(--font);font-size:2.05em;line-height:1.06;letter-spacing:-.01em;color:#33284f;text-shadow:0 0 .5em #ffffffd9}
 .vbn small{display:block;margin-top:.5em;font-family:var(--font);font-size:.36em;font-weight:700;letter-spacing:0;color:#5f5c6c;text-shadow:0 0 .6em #fff}
 .vcs{flex:1 1 auto;min-width:0;display:flex;justify-content:space-evenly;align-items:flex-start;padding-right:5%}
 .vc{box-sizing:border-box;width:18.4em;font-size:1.12em;line-height:1.3;font-weight:600;color:#2c2a35;background:#fcfbf5e0;border-radius:.8em;border-left:.4em solid var(--c,#33284f);padding:.8em .9em .68em;box-shadow:0 .8em 2.2em #1c2a2833}
@@ -376,7 +381,7 @@ label.sm:has(input:focus-visible){outline:2px solid var(--accent);outline-offset
 /* the table map: a real map of the place, the intervention drawn on it */
 .geomap{position:absolute;inset:0;z-index:0;background-color:#edf1ee;background-image:linear-gradient(#3f54591f 1px,transparent 1px),linear-gradient(90deg,#3f54591f 1px,transparent 1px);background-size:52px 52px}
 .stage[data-view="geo"] .leaflet-bottom.leaflet-left{margin-bottom:3.8rem;margin-left:.5rem}
-.leaflet-container{font-family:var(--font)}
+html body .leaflet-container,html body .maplibregl-map{font-family:var(--font)} button,input,select,textarea,output{font-family:inherit}
 .greytiles{filter:grayscale(1) contrast(.8) brightness(1.12)}
 .stage[data-view="geo"] .alts,.stage[data-view="geo"] .budget,.stage[data-view="geo"] .zoomc{z-index:2}
 .stage[data-view="geo"] .zoomc{bottom:2.3rem}
@@ -629,7 +634,7 @@ body.imm .axo .amk.dk,body.imm .axo .amk.en,body.imm .axo .amk.sn,body.nopanels 
 .sndchip .eq{display:flex;align-items:center;gap:3px;height:1.7rem} .sndchip .eq b{display:block;width:3px;border-radius:2px;background:var(--accent);height:calc(1.7rem * var(--lv,.3));transform:scaleY(.3);transform-origin:50% 50%}
 .sndchip.on .eq b{animation:sndeq 1.1s ease-in-out infinite alternate} .sndchip .eq b:nth-child(1){animation-delay:-.2s;height:calc(1.7rem * var(--lv,.3) * .55)} .sndchip .eq b:nth-child(2){animation-delay:-.7s;height:calc(1.7rem * var(--lv,.3) * .85)} .sndchip .eq b:nth-child(3){animation-delay:-.45s} .sndchip .eq b:nth-child(4){animation-delay:-.9s;height:calc(1.7rem * var(--lv,.3) * .75)} .sndchip .eq b:nth-child(5){animation-delay:-.1s;height:calc(1.7rem * var(--lv,.3) * .5)}
 @keyframes sndeq{from{transform:scaleY(.35)} to{transform:scaleY(1)}}
-.sndchip span{font-family:"Instrument Serif","Times New Roman",serif;font-size:1.75rem;line-height:1;letter-spacing:-.01em;white-space:nowrap} .sndchip small{font-size:.86rem;font-weight:500;color:var(--muted);white-space:nowrap}
+.sndchip span{font-family:var(--font);font-size:1.35rem;line-height:1;letter-spacing:-.01em;white-space:nowrap} .sndchip small{font-size:.86rem;font-weight:500;color:var(--muted);white-space:nowrap}
 .sndchip.k2 .eq b{background:#9a3f36} .sndchip.k0 .eq b{background:#2f6957}
 .axo.night ~ .sndchip,.stage:has(.axo.night) .sndchip{background:color-mix(in srgb,#14131a 58%,transparent);border-color:#ffffff24;color:#f4f2ea} .stage:has(.axo.night) .sndchip small{color:#f4f2eab3}
 @media (prefers-reduced-motion:reduce){ .sndchip.on .eq b{animation:none;transform:scaleY(.8)} }
@@ -720,7 +725,7 @@ html.checking .app{visibility:hidden}
 .gate h2{font-size:1.3rem} .gate p{margin:0;font-size:.85rem;font-weight:600;color:var(--muted)}
 .gate input{font:inherit;font-size:1rem;border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem;background:#fff;color:var(--ink)}
 .gate button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:.65rem 1rem;background:var(--ink);color:#fff;cursor:pointer}
-.gate output{font-family:ui-monospace,Menlo,monospace;font-size:.72rem;word-break:break-all;background:var(--sunk);border-radius:8px;padding:.5rem;user-select:all}
+.gate output{font-family:var(--font);font-variant-numeric:tabular-nums;font-size:.72rem;word-break:break-all;background:var(--sunk);border-radius:8px;padding:.5rem;user-select:all}
 
 /* ---------- the right wall as a window ----------
    The landscape of the center wall carries on behind the simple view: the same eye, the same horizon, looking one screen further to the right, by
@@ -770,10 +775,10 @@ html.checking .app{visibility:hidden}
 .strip .pT{background:#4f86a8} .strip .pB{background:#3b7a66} .strip .pE{background:#d9a531;color:#1c2a28}
 .strip.over{border-color:#c8493d}
 /* the staged wall, for a large screen. A small instrument's panel shown like a film: a dark ground, thin lines, a few flat colors, very large light
-   figures, small spaced capitals in a monospace for every label, one sentence set like a subtitle, crop marks at the corners.
-   Two typefaces: Jost (light) for figures and sentences, Space Mono for labels. Three colors carry meaning: mint for what is gained, orange for
+   figures, small spaced capitals for every label, one sentence set like a subtitle, crop marks at the corners.
+   One typeface, the page's own, light for figures and sentences and for labels too. Three colors carry meaning: mint for what is gained, orange for
    what is given up, grey for what is not known. */
-.measure.simple.film{--bg:#0d0e0f;--fg:#f1eee3;--dim:#8e8c84;--gain:#8df0bd;--loss:#ff6a3d;--line:#f1eee333;font-family:"Jost","Futura","Century Gothic",var(--font);color:var(--fg);gap:1rem;padding:4.9rem 2.4rem 1.2rem}
+.measure.simple.film{--bg:#0d0e0f;--fg:#f1eee3;--dim:#8e8c84;--gain:#8df0bd;--loss:#ff6a3d;--line:#f1eee333;font-family:var(--font);color:var(--fg);gap:1rem;padding:4.9rem 2.4rem 1.2rem}
 .measure.simple.film > .rwbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d0e0f8c 0,#0d0e0f73 24%,#0d0e0f0f 43%,#0d0e0f0f 60%,#0d0e0f66 80%,#0d0e0f8c 100%),linear-gradient(#0d0e0fa6 0,#0d0e0f00 22%,#0d0e0f00 60%,#0d0e0f80 74%,#0d0e0fd9 100%)}   /* dark only behind the words: the two sides, the top row and the foot. The middle of the landscape is left clear */
 .measure.simple.film .ph{text-shadow:0 1px 3px #0d0e0fcc,0 2px 22px #0d0e0fcc}
 .measure.simple.film .bubs .bcol h4,.measure.simple.film .bubs .bcol h4 i{font-size:1rem} .measure.simple.film .bcol h4,.film .face b,.measure.simple.film .fcap,.film .saywhy{text-shadow:0 1px 3px #0d0e0fcc,0 0 14px #0d0e0fb3}
@@ -781,7 +786,7 @@ html.checking .app{visibility:hidden}
 .measure.simple.film .acts button{background:#0d0e0f66}
 .measure.simple.film .acts button.mdb{flex-direction:row;align-items:center;margin:0;padding:.3rem .85rem;font-size:.68rem;border:1px solid var(--fg);border-radius:999px;background:#0d0e0f66} .film .acts button.mdb::after{display:none}
 .measure.simple.film .acts button.mdb:hover{background:var(--fg);color:var(--bg)}
-.measure.simple.film .moneybar{gap:.4rem 1.3rem} .film .mcap{grid-column:1 / -1;font-family:"Space Mono",monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);opacity:.8}
+.measure.simple.film .moneybar{gap:.4rem 1.3rem} .film .mcap{grid-column:1 / -1;font-family:var(--font);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);opacity:.8}
 .film .pot,.film .lft{font-size:.95rem;white-space:nowrap;text-shadow:0 1px 3px #0d0e0fcc} .film .pot b,.film .lft b{font-size:1.6rem;font-weight:300;font-variant-numeric:tabular-nums} .film .lft{text-align:right} .film .lft.bad,.film .lft.bad b{color:var(--loss)}
 .film .moneybar .strip{height:1.5rem} .film .moneybar .strip i{justify-content:flex-start;padding:0 .45rem;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap} .film .moneybar .strip i b{line-height:1.5rem;padding:0}
 /* the middle of the wall: the budget as one bubble, after The Community Carbon Impact. The bubble is what is left; every choice leaves a dashed ring in
@@ -791,17 +796,17 @@ html.checking .app{visibility:hidden}
 .film .bud svg{display:block;width:min(26rem,42vh);height:auto;overflow:visible;filter:drop-shadow(0 2px 10px #0d0e0f99)}
 .film .bud .rg{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-dasharray:5 4} .film .bud .rT{stroke:#4aa3ff} .film .bud .rB{stroke:var(--gain)} .film .bud .rE{stroke:#ffc928}
 .film .bud .ax,.film .bud .tk{stroke:var(--fg);stroke-width:1.2}
-.film .bud .rl{font-family:"Jost","Futura",var(--font);font-size:11.5px;font-weight:500;fill:var(--fg);paint-order:stroke;stroke:#0d0e0f;stroke-width:2.6px;stroke-linejoin:round}
+.film .bud .rl{font-family:var(--font);font-size:11.5px;font-weight:500;fill:var(--fg);paint-order:stroke;stroke:#0d0e0f;stroke-width:2.6px;stroke-linejoin:round}
 .film .bud .bb{fill:var(--bc);fill-opacity:.42;stroke:var(--bc);stroke-width:1.6} .film .bud .bc{fill:var(--bc);fill-opacity:.96}
-.film .bud .bn{font-family:"Jost","Futura",var(--font);font-size:18px;font-weight:500;fill:#0d0e0f} .film .bud .bs{font-family:"Jost","Futura",var(--font);font-size:8px;font-weight:500;fill:#0d0e0f}
-.measure.simple.film .ph.q.bud .bl{display:block;max-width:24rem;font-family:"Jost","Futura",var(--font);text-transform:none;letter-spacing:0;font-size:.95rem;line-height:1.25;color:var(--fg);text-shadow:0 1px 3px #0d0e0fcc,0 0 12px #0d0e0fcc} .film .bud .bl em{font-style:normal;color:var(--loss)}
+.film .bud .bn{font-family:var(--font);font-size:18px;font-weight:500;fill:#0d0e0f} .film .bud .bs{font-family:var(--font);font-size:8px;font-weight:500;fill:#0d0e0f}
+.measure.simple.film .ph.q.bud .bl{display:block;max-width:24rem;font-family:var(--font);text-transform:none;letter-spacing:0;font-size:.95rem;line-height:1.25;color:var(--fg);text-shadow:0 1px 3px #0d0e0fcc,0 0 12px #0d0e0fcc} .film .bud .bl em{font-style:normal;color:var(--loss)}
 .measure.simple.film .bubs.frozen .ph.q.bud.sel{background:none;color:var(--fg)}
 .film .fqs{display:flex;gap:.5rem;justify-content:center;margin:.1rem 0} .film .fqs .go{margin:0;vertical-align:0} .film .fqs .go[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .film .alts2{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:.4rem} .film .alts2 .setb{display:inline-flex;align-items:center;gap:.45rem;background:#0d0e0f66;border:1px solid var(--fg);border-radius:999px;padding:.2rem .8rem .2rem .3rem;color:var(--fg);font-size:.9rem;cursor:pointer} .film .alts2 .setb b{font-size:.9rem;font-weight:400} .film .alts2 .setb small{display:none}
 .film .bubs.frozen:has(.ph.sel) ~ .faces{display:none}   /* a held figure takes the room of the faces for its questions */
 .measure.simple.film.night > .rwbg::after{background:linear-gradient(#0d0e0f99 0,#0d0e0f00 20%,#0d0e0f00 62%,#0d0e0fb3 100%)}
 .film button{font-family:inherit;color:inherit}
-.film .slate,.film .acts small,.film .bcol h4,.film .fcap,.film .face b,.film .bub span,.film .mcell small,.film .strips,.film .frz,.film .go,.film .bmore,.film .mdb{font-family:"Space Mono",ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.14em;font-weight:400}
+.film .slate,.film .acts small,.film .bcol h4,.film .fcap,.film .face b,.film .bub span,.film .mcell small,.film .strips,.film .frz,.film .go,.film .bmore,.film .mdb{font-family:var(--font);text-transform:uppercase;letter-spacing:.14em;font-weight:400}
 .film .slate{display:flex;align-items:center;gap:1.6rem;font-size:.68rem;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:.5rem}
 .film .slate span:first-child{color:var(--fg)} .film .slate .scn{color:var(--fg)}
 .film .slate span + span::before{content:"/";margin-right:1.6rem;color:var(--dim)}
@@ -826,7 +831,7 @@ html.checking .app{visibility:hidden}
 .film .ph.d0 .ar svg{fill:none;stroke:var(--c);stroke-width:1.3;stroke-dasharray:2.5 2}
 .film .phs.many{gap:.5cqw} .film .phs.many .ph b{font-size:min(2.4rem,5.4cqw)} .film .phs.many .ph span{font-size:min(1.05rem,2.5cqw)} .film .phs.many .ph .ar{width:min(2.8rem,6cqw);height:min(2.8rem,6cqw)}
 .measure.simple.film .ph.q{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.3rem;--c:var(--fg);border:1.5px dashed var(--fg);border-radius:50%;width:11rem;height:11rem;justify-content:center;text-shadow:none;background:#0d0e0f73}
-.film .ph.q b{font-size:3.6rem;font-weight:300;color:var(--fg);align-self:auto} .film .ph.q span{font-family:"Space Mono",monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.5;align-self:auto}
+.film .ph.q b{font-size:3.6rem;font-weight:300;color:var(--fg);align-self:auto} .film .ph.q span{font-family:var(--font);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.5;align-self:auto}
 .film .bubs.frozen .ph:not(.sel){opacity:.22} .film .bubs.frozen .ph.sel{transform:scale(1.06)} .measure.simple.film .bubs.frozen .ph.q.sel{background:var(--fg);color:var(--bg)} .film .bubs.frozen .ph.q.sel b{color:var(--bg)}
 .film.cut .ph{animation:snap .3s cubic-bezier(.2,1.7,.4,1) both;animation-delay:calc(140ms + var(--i, 0) * 70ms)}
 @media (prefers-reduced-motion: reduce){ .film.cut .ph{animation:none} }
@@ -863,19 +868,19 @@ html.checking .app{visibility:hidden}
 .film .sayl{font-size:2rem;font-weight:300;line-height:1.2;color:var(--fg)} .film .sayl b{font-weight:400;font-size:inherit;margin:0} .film .sayl b.g{color:var(--gain)} .film .sayl b.l{color:var(--loss)}
 .film .frz{font-style:normal;font-size:.62rem;color:var(--bg);background:var(--loss);padding:.25rem .55rem;margin-right:1rem;vertical-align:.55em;border-radius:3px}
 .film .go{font-size:.62rem;background:none;border:1px solid var(--fg);border-radius:999px;padding:.2rem .7rem;margin-left:1rem;vertical-align:.55em;cursor:pointer}
-.film .saywhy{font-size:1.05rem;font-weight:400;color:var(--dim)} .film .saywhy .cd{background:none;color:var(--fg);border:1px solid var(--fg);border-radius:4px;padding:0 .3rem;font-family:"Space Mono",monospace;font-size:.8em}
+.film .saywhy{font-size:1.05rem;font-weight:400;color:var(--dim)} .film .saywhy .cd{background:none;color:var(--fg);border:1px solid var(--fg);border-radius:4px;padding:0 .3rem;font-family:var(--font);font-size:.8em}
 .measure.simple.film .moneybar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1.8rem;position:relative;background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:.8rem 0 0}
 .film .mcell{align-items:flex-start;gap:.15rem} .film .mcell:last-of-type{align-items:flex-end}
 .film .mcell small{font-size:.62rem;color:var(--dim)} .measure.simple.film .mcell b{font-size:1.9rem;font-weight:300;color:var(--fg);font-variant-numeric:tabular-nums} .measure.simple.film .mcell.bad b{color:var(--loss)}
 .film .strips{margin:0;font-size:.6rem;color:var(--dim);gap:.35rem .8rem}
 .film .strip{border:0;border-radius:0;height:1.1rem;background:none;gap:3px;overflow:visible;box-shadow:inset 0 -1px 0 var(--dim)} .film .strip::after{display:none}
-.film .strip i{background:var(--fg);color:var(--bg);font-family:"Space Mono",monospace;font-size:.58rem;font-weight:700;border-radius:2px} .film .strip i b{background:none;font-size:inherit;line-height:1.1rem}
+.film .strip i{background:var(--fg);color:var(--bg);font-family:var(--font);font-size:.58rem;font-weight:700;border-radius:2px} .film .strip i b{background:none;font-size:inherit;line-height:1.1rem}
 .film .strip .pT{background:#4aa3ff} .film .strip .pE{background:#ffc928;color:var(--bg)} .film .strip .pB{background:var(--gain);color:var(--bg)} .film .strip.over{box-shadow:inset 0 -2px 0 var(--loss)}
 .measure.simple.film > .rwattr{color:var(--dim);background:none}
 .film .crop{position:absolute;inset:4.2rem 1.1rem .5rem;pointer-events:none;z-index:1;background:linear-gradient(var(--fg),var(--fg)) 0 0/1.1rem 1px,linear-gradient(var(--fg),var(--fg)) 0 0/1px 1.1rem,linear-gradient(var(--fg),var(--fg)) 100% 0/1.1rem 1px,linear-gradient(var(--fg),var(--fg)) 100% 0/1px 1.1rem,linear-gradient(var(--fg),var(--fg)) 0 100%/1.1rem 1px,linear-gradient(var(--fg),var(--fg)) 0 100%/1px 1.1rem,linear-gradient(var(--fg),var(--fg)) 100% 100%/1.1rem 1px,linear-gradient(var(--fg),var(--fg)) 100% 100%/1px 1.1rem;background-repeat:no-repeat;opacity:.55}
 .measure.simple.film.night .hd{color:var(--fg);text-shadow:none}
 /* DOES NOT FIT */
-.stamp{position:absolute;right:0;top:-1.5rem;font-family:"Space Mono",monospace;font-style:normal;font-size:1.05rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#0d0e0f;background:#ff6a3d;padding:.15rem .7rem;transform:rotate(-4deg);white-space:nowrap;pointer-events:none}
+.stamp{position:absolute;right:0;top:-1.5rem;font-family:var(--font);font-style:normal;font-size:1.05rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#0d0e0f;background:#ff6a3d;padding:.15rem .7rem;transform:rotate(-4deg);white-space:nowrap;pointer-events:none}
 .stamp.slam{animation:slam .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes slam{0%{transform:rotate(-4deg) scale(3.4);opacity:0}55%{transform:rotate(-4deg) scale(.92);opacity:1}75%{transform:rotate(-6deg) scale(1.06)}100%{transform:rotate(-4deg) scale(1)}}
 /* the cut: a choice on the table sweeps the wall and the circles snap in, one after the other */
@@ -886,7 +891,7 @@ html.checking .app{visibility:hidden}
 /* the reveal: one consequence, alone and large over the landscape, for about three seconds; the rest of the wall waits behind it */
 .measure.simple.film > .reveal{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:5rem 8vw 3rem;cursor:pointer;--c:var(--fg);background:radial-gradient(ellipse at 50% 50%,#0d0e0fb3 0,#0d0e0fd9 70%);animation:reveal 3.2s cubic-bezier(.2,.8,.2,1) both}
 .film .reveal.g{--c:var(--gain)} .film .reveal.l{--c:var(--loss)}
-.film .reveal small{font-family:"Space Mono",monospace;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.film .reveal small{font-family:var(--font);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .film .reveal em{font-style:normal;font-size:1.9rem;font-weight:300}
 .film .reveal .rv{margin:.6rem 0 .2rem;display:flex;align-items:center;justify-content:center;gap:1.6rem;animation:snap .45s cubic-bezier(.2,1.6,.4,1) .25s both}
 .film .reveal .rv .ar{width:min(9rem,16vh);height:min(9rem,16vh);flex:none} .film .reveal .rv .ar svg{width:100%;height:100%;display:block;fill:var(--c)}
@@ -894,7 +899,7 @@ html.checking .app{visibility:hidden}
 .film .reveal .rv span{font-size:min(2.6rem,5.6vh);font-weight:300;line-height:1.1;text-align:left;max-width:11em}
 .film .reveal .rv0{margin:.6rem 0 .2rem;font-size:min(3.4rem,7vh);font-weight:300;line-height:1.1;max-width:18em}
 .film .reveal .rc{margin:0;font-size:1.25rem;font-weight:400;color:var(--fg);max-width:44rem}
-.film .reveal u{text-decoration:none;font-family:"Space Mono",monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:1.2rem}
+.film .reveal u{text-decoration:none;font-family:var(--font);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:1.2rem}
 @keyframes reveal{0%{opacity:0}7%{opacity:1}86%{opacity:1}100%{opacity:0;visibility:hidden}}
 .film.cut.rev .ph,.film.cut.rev .bub{animation-delay:calc(2.9s + var(--i, 0) * 70ms)}
 /* ---------- the type of the wall: one heavy grotesque, large and close-set, as on the walls of exhibition design ----------
@@ -1108,8 +1113,8 @@ html.checking .app{visibility:hidden}
 .measure.simple.film:not(.zz) .tlead span{display:block;font-weight:300;opacity:.85}
 .measure.simple.film:not(.zz) .tlead{margin-bottom:1.05rem}
 .measure.simple.film:not(.zz) .bwhy{font-weight:300;font-size:.9rem;opacity:0} .measure.simple.film:not(.zz).open .bwhy{opacity:.8}
-.measure.simple.film:not(.zz) .thd{font-family:"Space Mono",ui-monospace,Menlo,monospace;font-size:.66rem;font-weight:400;letter-spacing:.16em;opacity:.8}
-.measure.simple.film:not(.zz) .tkb small{font-family:"Space Mono",ui-monospace,Menlo,monospace;font-size:.66rem;font-weight:400;letter-spacing:.16em;opacity:.85}
+.measure.simple.film:not(.zz) .thd{font-family:var(--font);font-size:.66rem;font-weight:400;letter-spacing:.16em;opacity:.8}
+.measure.simple.film:not(.zz) .tkb small{font-family:var(--font);font-size:.66rem;font-weight:400;letter-spacing:.16em;opacity:.85}
 .measure.simple.film:not(.zz) .tkb b{font-size:2.7rem;font-weight:200;letter-spacing:-.03em;line-height:1}
 .measure.simple.film:not(.zz) .tkb em{font-size:.92rem;font-weight:400;text-transform:none;letter-spacing:0;opacity:.7}
 .measure.simple.film:not(.zz) .trow{padding:.7rem 0 .8rem}
@@ -1122,26 +1127,26 @@ html.checking .app{visibility:hidden}
 .measure.simple.film:not(.zz) .tsay{font-size:1.02rem;font-weight:300;line-height:1.4;opacity:.92}
 .measure.simple.film:not(.zz) .tfoot{font-size:.88rem;font-weight:300;opacity:.75}
 .measure.simple.film:not(.zz) .bud .ll{font-size:9px;font-weight:500;text-transform:none;letter-spacing:0}
-.measure.simple.film:not(.zz) .acts.solo .mdb{font-family:"Space Mono",ui-monospace,Menlo,monospace;font-weight:400;letter-spacing:.14em}
+.measure.simple.film:not(.zz) .acts.solo .mdb{font-family:var(--font);font-weight:400;letter-spacing:.14em}
 .measure.simple.film:not(.zz) > .reveal,.measure.simple.film:not(.zz) > .reveal.kD,.measure.simple.film:not(.zz) > .reveal.kT,.measure.simple.film:not(.zz) > .reveal.kE,.measure.simple.film:not(.zz) > .reveal.kB{background:#0b0c0d;--fg:#f6f4ee;--dim:#f6f4eeb3;--c:#f6f4ee;color:#f6f4ee}
 .measure.simple.film:not(.zz):not(.zy) > .reveal.l{--c:var(--loss)}
 /* After James Turrell (As Seen Below, The Dome): a field of sky, a body of pink light, and white words in a tall serif. */
 .measure.simple.film:not(.zz) > .fpage{inset:0 0 0 14%;background:linear-gradient(180deg,#3a82cade 0,#5a9fddd1 52%,#8cc3eec7 100%);-webkit-backdrop-filter:blur(34px) saturate(1.1);backdrop-filter:blur(34px) saturate(1.1);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
 .measure.simple.film:not(.zz).night > .fpage{background:linear-gradient(180deg,#0d1438eb 0,#1c2460e0 60%,#2c3484d6 100%)}
 .measure.simple.film:not(.zz),.measure.simple.film:not(.zz):not(.night){--fg:#fff;--dim:#ffffffc7;--gain:#fff;--loss:#ffc9f1;--line:#ffffff73}
-.measure.simple.film:not(.zz) .tlead{font-family:"Instrument Serif","Times New Roman",serif;font-size:2.05rem;font-weight:400;line-height:1.04;letter-spacing:-.012em;max-width:38rem;margin-bottom:.8rem}
+.measure.simple.film:not(.zz) .tlead{font-family:var(--font);font-size:1.6rem;font-weight:400;line-height:1.14;letter-spacing:-.012em;max-width:38rem;margin-bottom:.8rem}
 .measure.simple.film:not(.zz) .tlead span{font-family:inherit;font-weight:400;opacity:.82}
 .measure.simple.film:not(.zz) .bud .ll tspan{font-family:inherit}
 .measure.simple.film:not(.zz) .trow{padding:.5rem 0 .6rem}
-.measure.simple.film:not(.zz) .tkb b,.measure.simple.film:not(.zz) .trow .ft b{font-family:"Instrument Serif","Times New Roman",serif;font-weight:400;letter-spacing:-.01em;line-height:.95}
-.measure.simple.film:not(.zz) .tkb b{font-size:2.9rem} .measure.simple.film:not(.zz) .trow .ft b{font-size:2.3rem}
+.measure.simple.film:not(.zz) .tkb b,.measure.simple.film:not(.zz) .trow .ft b{font-family:var(--font);font-weight:400;letter-spacing:-.01em;line-height:.95}
+.measure.simple.film:not(.zz) .tkb b{font-size:2.3rem} .measure.simple.film:not(.zz) .trow .ft b{font-size:1.85rem}
 .measure.simple.film:not(.zz) .trow .ft span{font-weight:400;font-size:1.06rem}
 .measure.simple.film:not(.zz) .tsay,.measure.simple.film:not(.zz) .tfoot,.measure.simple.film:not(.zz) .fno{font-weight:400}
-.measure.simple.film:not(.zz) .bud .ll,.measure.simple.film:not(.zz) .bud .ll.kB{font-family:"Instrument Serif","Times New Roman",serif;font-size:12px;font-weight:400;fill:#57207a}
+.measure.simple.film:not(.zz) .bud .ll,.measure.simple.film:not(.zz) .bud .ll.kB{font-family:var(--font);font-size:9.2px;font-weight:400;fill:#57207a}
 .measure.simple.film:not(.zz) .bud.over .ll{fill:#fff} .measure.simple.film:not(.zz) .bud.bk.over .ll{fill:#57207a}
 /* the bucket: what runs over is named under it */
 .measure.simple.film:not(.zz) .bud.fo .ll.no:not([data-on]){opacity:0}
-.measure.simple.film .bud .lov{font-family:"Instrument Serif","Times New Roman",serif;font-size:12.5px;font-weight:400;text-transform:none;letter-spacing:0;fill:#fff;paint-order:stroke;stroke:#5a2a4a55;stroke-width:2.2px;stroke-linejoin:round;pointer-events:none;transition:opacity .45s}
+.measure.simple.film .bud .lov{font-family:var(--font);font-size:9.6px;font-weight:400;text-transform:none;letter-spacing:0;fill:#fff;paint-order:stroke;stroke:#5a2a4a55;stroke-width:2.2px;stroke-linejoin:round;pointer-events:none;transition:opacity .45s}
 .measure.simple.film .bud .lov.no{opacity:0} .measure.simple.film .bud.bk .ll.no{transition:none}   /* nothing is written on a bucket that is still empty, and nothing is said to run over before it does */
 .measure.simple.film:not(.zz) > .reveal,.measure.simple.film:not(.zz) > .reveal.kD,.measure.simple.film:not(.zz) > .reveal.kT,.measure.simple.film:not(.zz) > .reveal.kE,.measure.simple.film:not(.zz) > .reveal.kB{background:linear-gradient(180deg,#3a82ca 0,#7fbbe9 100%)}
 /* The control panel of the center wall is a ghost until the pointer is over it or it is touched: frosted glass with only its name, so the view
@@ -1169,21 +1174,21 @@ html:not(.fkey) .stage[data-view="axo"] .akey:not(:hover):not(:has(:focus-visibl
 @media (prefers-reduced-motion: reduce){ .measure.simple.film > .pdw{transition:none} }
 .measure.simple.film .bud.pd{pointer-events:none} .measure.simple.film .bud.pd .phit,.measure.simple.film .bud.pd .ll{pointer-events:auto;cursor:pointer}
 .measure.simple.film .bud.pd .phit{fill:transparent;stroke:none} .measure.simple.film .bud.pd .bslot::before{display:none}
-.measure.simple.film:not(.zz) .bud.pd .ll{font-size:7px;stroke-width:1.7px} .measure.simple.film:not(.zz) .bud.pd .ll.am{font-size:6px}
-.measure.simple.film .bud.pd .lbk,.measure.simple.film .bud.pd .lov{font-family:"Instrument Serif","Times New Roman",serif;font-size:6.6px;font-weight:400;text-transform:none;letter-spacing:0;fill:#fff;paint-order:stroke;stroke:#1c2a2866;stroke-width:1.3px;stroke-linejoin:round;pointer-events:none}
-.measure.simple.film .bud.pd .lov{font-size:7.4px;stroke:#5a2a4a66}
+.measure.simple.film:not(.zz) .bud.pd .ll{font-size:5.3px;font-weight:500;stroke-width:1.6px} .measure.simple.film:not(.zz) .bud.pd .ll.am{font-size:4.7px}
+.measure.simple.film .bud.pd .lbk,.measure.simple.film .bud.pd .lov{font-family:var(--font);font-size:5px;font-weight:400;text-transform:none;letter-spacing:0;fill:#fff;paint-order:stroke;stroke:#1c2a2866;stroke-width:1.3px;stroke-linejoin:round;pointer-events:none}
+.measure.simple.film .bud.pd .lov{font-size:5.6px;stroke:#5a2a4a66}
 .measure.simple.film .bud.bk .bslot::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(2.5px) saturate(1.12);backdrop-filter:blur(2.5px) saturate(1.12);clip-path:polygon(18.75% 25.8%,81.25% 25.8%,71.1% 78.9%,62% 82.2%,50% 82.8%,38% 82.2%,28.9% 78.9%)}   /* the place is seen through the water, a little out of focus */
 .measure.simple.film:not(.zz) .bud.bk .ll{paint-order:stroke;stroke:#ffffffc4;stroke-width:2.6px;stroke-linejoin:round}   /* the words are read over the pieces */
 /* the film: nothing of the page's own chrome, no pointer, the narration under the picture */
 .filming .top,.filming .akey,.filming .stage[data-view="axo"] .zoomc,.filming .tour{display:none !important} .filming .measure.simple.film{padding-bottom:7.6rem} .filming,.filming *{cursor:none !important} .filming .fstart,.filming .fstart *{cursor:pointer !important}
 .fsub{position:fixed;left:0;right:0;bottom:5.4vh;z-index:200;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
 .fsub.in{opacity:1;transform:none}
-.fsub span{max-width:min(64rem,84vw);padding:.75rem 1.5rem .85rem;border-radius:1.3rem;background:#221f33cc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-family:"Instrument Serif","Times New Roman",serif;font-size:clamp(1.35rem,3.1vh,2.5rem);line-height:1.16;text-align:center;text-wrap:balance}
+.fsub span{max-width:min(64rem,84vw);padding:.75rem 1.5rem .85rem;border-radius:1.3rem;background:#221f33cc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-family:var(--font);font-size:clamp(1.08rem,2.48vh,2.00rem);line-height:1.16;text-align:center;text-wrap:balance}
 .fstart,.fend{position:fixed;inset:0;z-index:300;display:grid;place-items:center;text-align:center}
 .fstart{background:#e8eee1;color:#2c2a35;transition:opacity .9s ease} .fstart.go{opacity:0}
 .fend{background:linear-gradient(180deg,#6c67a3,#b3a9dc);color:#fff;opacity:0;transition:opacity 1.2s ease} .fend.in{opacity:1}
-.fstart h1,.fend h1{margin:0;font-family:"Instrument Serif","Times New Roman",serif;font-weight:400;font-size:clamp(2.4rem,min(15vh,9.5vw),11rem);letter-spacing:-.02em;line-height:1}
-.fstart p,.fend p{margin:.8rem 0 0;font-family:"Instrument Serif","Times New Roman",serif;font-size:clamp(1.3rem,3.2vh,2.5rem);line-height:1.2}
+.fstart h1,.fend h1{margin:0;font-family:var(--font);font-weight:300;font-size:clamp(2rem,min(11vh,6.4vw),8rem);letter-spacing:-.02em;line-height:1}
+.fstart p,.fend p{margin:.8rem 0 0;font-family:var(--font);font-size:clamp(1.1rem,2.6vh,2rem);line-height:1.2}
 .fstart p{font-family:var(--font);font-size:1.05rem;color:#716e7e}
 .fstart button{margin-top:1.4rem;font:inherit;font-weight:700;font-size:1.1rem;padding:.7rem 2.2rem;border:0;border-radius:999px;background:#2c2a35;color:#fff}
 /* the parts of the film: a drawn pointer, the thread and ribbons left out, the center wall's panel shown solid in its own part */
@@ -1204,9 +1209,9 @@ svg.ribs g.new.late path{animation-delay:.85s} svg.ribs g.new.late circle{animat
 /* Four looks to try, on all four screens at once: ?look=a, b, c or d (remembered for every window; ?look=0 goes back to the way it was).
    A look sets the same few things everywhere: the ground, the surfaces, the ink, one accent, the face of headings, and the bubble's two colors.
    a sky and pink light (Turrell) · b blurred steel blue, thin type (The Outcome) · c pale painted paper, lilac · d black, heavy white type. */
-html[data-look="a"]{--bg:#bfdaf2;--surface:#ffffffde;--sunk:#e6f0fa;--ink:#17365c;--muted:#4f7096;--line:#b7d1ec;--accent:#cf5bd6;--accent-soft:#f5dcf7;--dface:"Instrument Serif","Times New Roman",serif}
+html[data-look="a"]{--bg:#bfdaf2;--surface:#ffffffde;--sunk:#e6f0fa;--ink:#17365c;--muted:#4f7096;--line:#b7d1ec;--accent:#cf5bd6;--accent-soft:#f5dcf7;--dface:var(--font)}
 html[data-look="b"]{color-scheme:dark;--bg:#16263a;--surface:#213750e6;--sunk:#2b4763;--ink:#f1f5f9;--muted:#a8bbcf;--line:#ffffff2b;--accent:#9cc4ea;--accent-soft:#2f4f6d;--dface:var(--font);--ba:#de8f8a;--bb:#6699d1}
-html[data-look="c"]{--bg:#e8eee1;--surface:#fcfbf5;--sunk:#f0eee3;--ink:#2c2a35;--muted:#716e7e;--line:#dbd8cd;--accent:#8469cf;--accent-soft:#e8e1f8;--dface:"Instrument Serif","Times New Roman",serif;--ba:#f2b79a;--bb:#b9a6ec}
+html[data-look="c"]{--bg:#e8eee1;--surface:#fcfbf5;--sunk:#f0eee3;--ink:#2c2a35;--muted:#716e7e;--line:#dbd8cd;--accent:#8469cf;--accent-soft:#e8e1f8;--dface:var(--font);--ba:#f2b79a;--bb:#b9a6ec}
 html[data-look="d"]{color-scheme:dark;--bg:#0b0c0d;--surface:#151718f2;--sunk:#222527;--ink:#f4f2ea;--muted:#9c9fa1;--line:#ffffff26;--accent:#f4f2ea;--accent-soft:#2b2e31;--dface:var(--font);--ba:#e6736a;--bb:#618cee}
 html[data-look] h1,html[data-look] h2,html[data-look] h3,html[data-look] .brand{font-family:var(--dface);font-weight:400;letter-spacing:-.01em}
 html[data-look="a"] h3,html[data-look="c"] h3{font-size:1.45em}
@@ -1228,9 +1233,9 @@ html[data-look="b"] .measure.simple.film:not(.zz) > .reveal,html[data-look="d"] 
 html[data-look="c"] .measure.simple.film:not(.zz) > .reveal{background:linear-gradient(180deg,#5f5a98e6,#8a81bfdb 55%,#b3a9dcd1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);--fg:#fff;--dim:#ffffffc7;--c:#fff;color:#fff}
 /* the reveal speaks as the rest of the wall does: the serif for what is said, no capitals, nothing heavy */
 .measure.simple.film:not(.zz) .reveal small{font-family:inherit;font-weight:500;font-size:1rem;letter-spacing:.01em;text-transform:none}
-.measure.simple.film:not(.zz) .reveal em{font-family:"Instrument Serif","Times New Roman",serif;font-weight:400;font-size:2.9rem;line-height:1.02;letter-spacing:-.012em;text-transform:none}
-.measure.simple.film:not(.zz) .reveal .rv b{font-family:"Instrument Serif","Times New Roman",serif;font-weight:400;letter-spacing:-.02em}
-.measure.simple.film:not(.zz) .reveal .rv span,.measure.simple.film:not(.zz) .reveal .rv0{font-family:"Instrument Serif","Times New Roman",serif;font-weight:400;font-size:min(3.5rem,7.4vh);line-height:1.02;letter-spacing:-.012em;text-transform:none}
+.measure.simple.film:not(.zz) .reveal em{font-family:var(--font);font-weight:400;font-size:2.2rem;line-height:1.02;letter-spacing:-.012em;text-transform:none}
+.measure.simple.film:not(.zz) .reveal .rv b{font-family:var(--font);font-weight:400;letter-spacing:-.02em}
+.measure.simple.film:not(.zz) .reveal .rv span,.measure.simple.film:not(.zz) .reveal .rv0{font-family:var(--font);font-weight:400;font-size:min(3.5rem,7.4vh);line-height:1.02;letter-spacing:-.012em;text-transform:none}
 .measure.simple.film:not(.zz) .reveal .rc{font-weight:400} .measure.simple.film:not(.zz) .reveal u{font-family:inherit;font-weight:500;letter-spacing:.01em;text-transform:none}
 @media (prefers-reduced-motion: reduce){ .film .reveal *,.film.cut .ft b,.film.cut .ft span,.film.cut .fcol h4{animation:none} }
 .measure.simple.film:not(.zz) .phs .nil{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-size:1.4rem;opacity:.45}
@@ -4163,7 +4168,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261212-214628";
+var BUILD = "20261212-215856";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
