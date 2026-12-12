@@ -1138,7 +1138,8 @@ html:not(.fkey) .stage[data-view="axo"] .akey:not(:hover):not(:has(:focus-visibl
 @media (prefers-reduced-motion: reduce){ .stage[data-view="axo"] .akey,.stage[data-view="axo"] .akey > *{transition:none} }
 /* the bubble lets the landscape through while nobody is at it */
 .measure.simple.film:not(.zz) .bud .bfig{transition:opacity .45s ease}
-.measure.simple.film:not(.zz):not(.open) .bud:not(:hover):not(:focus-visible) .bfig{opacity:.62} .measure.simple.film:not(.zz):not(.open) .bud.bk.over:not(:hover):not(:focus-visible) .bfig{opacity:.9}   /* a bucket that runs over is not left faint */
+.measure.simple.film:not(.zz):not(.open) .bud:not(:hover):not(:focus-visible) .bfig{opacity:.62} .measure.simple.film:not(.zz):not(.open) .bud.bk:not(:hover):not(:focus-visible) .bfig{opacity:.97}   /* the bucket is not left faint: its pieces are small and need their light */
+.measure.simple.film:not(.zz) .bud.bk .ll{paint-order:stroke;stroke:#fffffff0;stroke-width:3.2px;stroke-linejoin:round}   /* the words are read over the pieces */
 /* the film: nothing of the page's own chrome, no pointer, the narration under the picture */
 .filming .top,.filming .akey,.filming .stage[data-view="axo"] .zoomc,.filming .tour{display:none !important} .filming .measure.simple.film{padding-bottom:7.6rem} .filming,.filming *{cursor:none !important} .filming .fstart,.filming .fstart *{cursor:pointer !important}
 .fsub{position:fixed;left:0;right:0;bottom:5.4vh;z-index:200;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -2542,55 +2543,82 @@ function labGeoB(lo, hi, chars){ var mid = (lo + hi) / 2, th = Math.abs(bkY(hi) 
 function layGeo(lo, hi, tilt, chars){ return FIG === "bucket" ? labGeoB(lo, hi, chars) : labGeo(lo, hi, tilt, chars); }
 function lovOn(){ return BLOB.ctx ? (BLOB.oa || 0) > .012 : !!BLOB.tried; }   // it is said to run over once it does (and at once where the bucket cannot be drawn live)
 function lovSet(){ var c = BLOB.c, bud = c && c.closest(".bud"), lv = bud && bud.querySelector(".lov"); if (lv && lv.classList.contains("no") === lovOn()) lv.classList.toggle("no", !lovOn()); }
+// What is in the bucket is not a flat liquid: it is water full of small bright pieces, like petals or bits of shining paper, each in the color of its
+// layer. They drift and turn a little and catch the light now and then. What does not fit stands heaped over the rim, goes over it piece by piece,
+// flutters down the outside and lies around the foot. The pieces have their places from a fixed list, so the picture is the same every time.
+var PET = null;
+function petInit(){
+  var R = rng(41), N = 920, P = [], S = [], G = [], H = [], i, a, r;
+  function one(o){ o.l = 2.7 + R() * 2.7; o.w = .3 + R() * .22; o.rot = R() * 6.2832; o.sp = (R() - .5) * .5; o.ph = R() * 6.2832; o.tw = .7 + R() * 1.9; o.sh = Math.floor(R() * 6); o.cool = R() < .14; o.k = R(); return o; }
+  for (i = 0; i < N; i++){ a = R() * 6.2832; r = Math.sqrt(R()); P.push(one({h:bkH((i + R()) / N), cx:Math.cos(a) * r, z:Math.sin(a) * r})); }
+  for (i = 0; i < 120; i++){ a = R() * 6.2832; r = Math.sqrt(R()); H.push(one({cx:Math.cos(a) * r, z:Math.sin(a) * r, up:R()})); }   // the heap over the rim
+  for (i = 0; i < 110; i++){ var u = R() * 2 - 1; S.push(one({f:(u < 0 ? -1 : 1) * (.2 + .8 * Math.abs(u)), p0:R(), v:.15 + R() * .13, sway:R() * 6.2832})); }   // those on their way down
+  for (i = 0; i < 150; i++){ a = R() * 6.2832; r = Math.sqrt(R()); G.push(one({gx:Math.cos(a) * r, gy:Math.sin(a) * r})); }   // and those that lie around the foot
+  function back(p, q){ return p.z - q.z; } P.sort(back); H.sort(back);
+  var path = new Path2D(); path.moveTo(-1, 0); path.quadraticCurveTo(0, -2, 1, 0); path.quadraticCurveTo(0, 2, -1, 0); path.closePath();
+  PET = {P:P, S:S, G:G, H:H, path:path, pal:null, palKey:""};
+}
+function petPal(ca, cb, night){   // for each layer six shades of its color, from deep to pale; and the pale blue-white of water for the few that take it
+  var key = ca.join() + "|" + cb.join() + "|" + night; if (PET.palKey === key) return PET.pal; var pal = [], k, j;
+  function str(c){ return "rgb(" + c.map(function(v){ return Math.round(Math.max(0, Math.min(1, v)) * 255); }).join(",") + ")"; }
+  for (k = 0; k < 4; k++){ var c = [0, 1, 2].map(function(i){ return ca[i] + (cb[i] - ca[i]) * k / 3; }), row = [];
+    for (j = 0; j < 6; j++){ var m = [-.2, -.09, 0, .16, .32, .5][j]; row.push(str(c.map(function(v){ return m < 0 ? v * (1 + m) : v + (1 - v) * m; }))); } pal.push(row); }
+  pal.push([0, 1, 2, 3, 4, 5].map(function(j){ return str([.72 + j * .045, .88 + j * .02, .95 + j * .008]); }));
+  PET.pal = pal; PET.palKey = key; return pal;
+}
 function bucketDraw(){
-  var c = BLOB.c, x = BLOB.ctx, b = BLOB.b, px = c.width, s = px / 256, t = BLOB.still ? 2.4 : (performance.now() - BLOB.t00) / 1000, ca = BLOB.ca || [.95, .72, .6], cb = BLOB.cb || [.73, .65, .93], night = BLOB.night, k, g, TAU = 6.2832;
-  function col(h, a, w){ var u = Math.max(0, Math.min(1, (h + .95) / 1.9)), u2 = u * u * (3 - 2 * u); return "rgba(" + [0, 1, 2].map(function(i){ var v = ca[i] + (cb[i] - ca[i]) * u2; return Math.round((v + (1 - v) * (w || 0)) * 255); }).join(",") + "," + a + ")"; }
-  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, px, px); x.setTransform(s, 0, 0, s, px / 2, px / 2); x.lineJoin = x.lineCap = "round";
-  var top = b[3], oa = BLOB.oa || 0, sl = BLOB.sl || 0, fa = BLOB.fa || 0, fi = BLOB.fi || 0, gy = BK.yb + BK.eb + 3, spill = "rgba(" + [0, 1, 2].map(function(i){ return Math.round((cb[i] * .5 + [.97, .56, .5][i] * .5) * 255); }).join(",") + ",";
-  // the ground it stands on, and what has run over onto it
+  if (!PET) petInit();
+  var c = BLOB.c, x = BLOB.ctx, b = BLOB.b, px = c.width, s = px / 256, o = px / 2, t = BLOB.still ? 2.4 : (performance.now() - BLOB.t00) / 1000, ca = BLOB.ca || [.95, .72, .6], cb = BLOB.cb || [.73, .65, .93], night = !!BLOB.night, k, g, i, TAU = 6.2832;
+  var pal = petPal(ca, cb, night), path = PET.path, top = b[3], oa = BLOB.oa || 0, sl = BLOB.sl || 0, fa = BLOB.fa || 0, fi = BLOB.fi || 0, gy = BK.yb + BK.eb + 3, amt = Math.min(1, oa / .3), live = [];
+  for (k = 0; k < 4; k++) if (b[k] - (k ? b[k - 1] : -1) > .003) live.push(k); if (!live.length) live = [3];
+  function base(){ x.setTransform(s, 0, 0, s, o, o); x.globalAlpha = 1; }
+  function piece(p, X, Y, rot, kk, al, big){   // one petal: its color by its layer, its light by the moment
+    var tw = .5 + .5 * Math.sin(t * p.tw + p.ph), l = p.l * (big || 1), w = l * p.w, cs = Math.cos(rot), sn = Math.sin(rot), gl = Math.pow(tw, 9);
+    x.setTransform(s * l * cs, s * l * sn, -s * w * sn, s * w * cs, o + s * X, o + s * Y); x.globalAlpha = al * (.72 + .28 * tw); x.fillStyle = pal[p.cool ? 4 : kk][p.sh]; x.fill(path);
+    if (night){ x.globalCompositeOperation = "lighter"; x.globalAlpha = al * (.22 + .3 * tw); x.fill(path); x.globalCompositeOperation = "source-over"; }   // in the dark they glow
+    if (gl > .1){ x.setTransform(s * l * .66 * cs, s * l * .66 * sn, -s * w * .66 * sn, s * w * .66 * cs, o + s * X, o + s * Y); x.globalCompositeOperation = "lighter"; x.globalAlpha = Math.min(1, al * gl); x.fillStyle = "#fff"; x.fill(path); x.globalCompositeOperation = "source-over"; }   // it catches the light
+  }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, px, px); base(); x.lineJoin = x.lineCap = "round";
+  // the ground it stands on, and the pieces that have gone over and lie around its foot
   x.save(); x.translate(0, gy); x.scale(1, .2); g = x.createRadialGradient(0, 0, 4, 0, 0, BK.rb + 28); g.addColorStop(0, "rgba(40,30,70," + (night ? .36 : .17) + ")"); g.addColorStop(1, "rgba(40,30,70,0)"); x.fillStyle = g; x.beginPath(); x.arc(0, 0, BK.rb + 28, 0, TAU); x.fill(); x.restore();
-  if (oa > .004){ var pw = BK.rb + 10 + 38 * Math.min(1, Math.sqrt(oa / .4)), ph = 7 + 5 * Math.min(1, oa / .3);
-    x.beginPath(); x.ellipse(0, gy + 1, pw * (1 + .012 * Math.sin(t * 1.7)), ph, 0, 0, TAU); x.fillStyle = spill + ".8)"; x.fill();
-    x.beginPath(); x.ellipse(-pw * .22, gy + 1 - ph * .25, pw * .5, ph * .34, 0, 0, TAU); x.fillStyle = "rgba(255,255,255,.24)"; x.fill(); }
+  if (oa > .004){ var RX = BK.rb + 14 + 40 * Math.min(1, Math.sqrt(oa / .4)), RY = 6 + 7 * amt, ng = Math.round(PET.G.length * (.25 + .75 * amt));
+    for (i = 0; i < ng; i++){ var q = PET.G[i]; if (q.gy < -.15 && Math.abs(q.gx * RX) < BK.rb - 6) continue; piece(q, q.gx * RX, gy + 1 + q.gy * RY, q.rot + Math.sin(t * .3 + q.ph) * .2, live[Math.floor(q.k * live.length)], Math.min(1, oa / .03) * .92); } base(); }
   // the glass, behind, and the handle lying back
-  x.beginPath(); x.moveTo(-BK.rt, BK.yt); x.lineTo(-BK.rb, BK.yb); x.ellipse(0, BK.yb, BK.rb, BK.eb, 0, Math.PI, 0, true); x.lineTo(BK.rt, BK.yt); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, 0, Math.PI, true); x.closePath();
-  g = x.createLinearGradient(-BK.rt, 0, BK.rt, 0); g.addColorStop(0, "rgba(255,255,255,.28)"); g.addColorStop(.18, "rgba(255,255,255,.11)"); g.addColorStop(.7, "rgba(255,255,255,.08)"); g.addColorStop(1, "rgba(255,255,255,.24)"); x.fillStyle = g; x.fill();
-  x.beginPath(); x.moveTo(-BK.rt - 1, BK.yt); x.bezierCurveTo(-BK.rt - 8, BK.yt - 62, BK.rt + 8, BK.yt - 62, BK.rt + 1, BK.yt); x.strokeStyle = "rgba(255,255,255,.82)"; x.lineWidth = 1.7; x.stroke();
-  // the layers, from the bottom: each is the face of its part of the liquid, between the front of two levels
-  for (k = 0; k < 4; k++){ var lo = k ? b[k - 1] : -1, hi = b[k]; if (hi - lo < .003) continue; var dim = fa > .01 && k !== fi ? fa : 0;
-    x.beginPath(); x.moveTo(-bkR(lo), bkY(lo)); x.ellipse(0, bkY(lo), bkR(lo), bkE(lo), 0, Math.PI, 0, true); x.lineTo(bkR(hi), bkY(hi)); x.ellipse(0, bkY(hi), bkR(hi), bkE(hi), 0, 0, Math.PI, false); x.closePath();
-    g = x.createLinearGradient(0, bkY(lo) + bkE(lo), 0, bkY(hi)); g.addColorStop(0, col(lo, .9 - dim * .5, dim * .5)); g.addColorStop(1, col(hi, .9 - dim * .5, dim * .5)); x.fillStyle = g; x.fill();
-    g = x.createLinearGradient(-bkR(hi), 0, bkR(hi), 0); g.addColorStop(0, "rgba(60,40,90,.16)"); g.addColorStop(.2, "rgba(255,255,255,.17)"); g.addColorStop(.36, "rgba(255,255,255,0)"); g.addColorStop(.8, "rgba(60,40,90,0)"); g.addColorStop(1, "rgba(60,40,90,.14)"); x.fillStyle = g; x.fill(); }
-  // the surface: it tips when a choice has just changed, and never lies quite still
-  if (top > -.985){ var tr = bkR(top), te = bkE(top);
-    x.save(); x.translate(0, bkY(top)); x.rotate(Math.sin(t * 5.2) * sl * .045 + Math.sin(t * .9) * .006);
-    x.beginPath(); x.ellipse(0, 0, tr, te, 0, 0, TAU); x.fillStyle = col(top, .96, .36); x.fill();
-    x.beginPath(); x.ellipse(Math.sin(t * .6) * 4, 0, tr * (.56 + .05 * Math.sin(t * 1.3)), te * (.5 + .06 * Math.sin(t * 1.1 + 1)), 0, 0, TAU); x.strokeStyle = "rgba(255,255,255,.42)"; x.lineWidth = .9; x.stroke();
-    x.beginPath(); x.ellipse(-tr * .3, -te * .2, tr * .34, te * .26, 0, 0, TAU); x.fillStyle = "rgba(255,255,255,.25)"; x.fill(); x.restore(); }
-  for (k = 0; k < 3; k++) if (b[k] > -.99 && b[k] < top - .004){ x.beginPath(); x.ellipse(0, bkY(b[k]), bkR(b[k]), bkE(b[k]), 0, Math.PI, 0, true); x.strokeStyle = "rgba(255,255,255,.62)"; x.lineWidth = .8; x.stroke(); }
-  if (oa > .004){ var dome = BK.et + (5 + 10 * Math.min(1, oa / .3)) * (1 + .05 * Math.sin(t * 2.3));   // more than it holds: the liquid stands heaped over the rim before it runs
-    x.beginPath(); x.moveTo(-BK.rt, BK.yt); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, Math.PI, 0, true); x.bezierCurveTo(BK.rt * .72, BK.yt - dome * 1.25, -BK.rt * .72, BK.yt - dome * 1.25, -BK.rt, BK.yt); x.closePath();
-    g = x.createLinearGradient(0, BK.yt - dome, 0, BK.yt + BK.et); g.addColorStop(0, spill + ".9)"); g.addColorStop(1, col(1, .92, .2)); x.fillStyle = g; x.fill();
-    x.beginPath(); x.ellipse(-BK.rt * .28, BK.yt - dome * .42, BK.rt * .3, dome * .2, -.05, 0, TAU); x.fillStyle = "rgba(255,255,255,.3)"; x.fill(); }
+  function body(){ x.beginPath(); x.moveTo(-BK.rt, BK.yt); x.lineTo(-BK.rb, BK.yb); x.ellipse(0, BK.yb, BK.rb, BK.eb, 0, Math.PI, 0, true); x.lineTo(BK.rt, BK.yt); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, 0, Math.PI, true); x.closePath(); }
+  body(); g = x.createLinearGradient(-BK.rt, 0, BK.rt, 0); g.addColorStop(0, "rgba(255,255,255,.26)"); g.addColorStop(.18, "rgba(255,255,255,.1)"); g.addColorStop(.7, "rgba(255,255,255,.07)"); g.addColorStop(1, "rgba(255,255,255,.22)"); x.fillStyle = g; x.fill();
+  x.beginPath(); x.moveTo(-BK.rt - 1, BK.yt); x.bezierCurveTo(-BK.rt - 8, BK.yt - 62, BK.rt + 8, BK.yt - 62, BK.rt + 1, BK.yt); x.strokeStyle = "rgba(255,255,255,.82)"; x.lineWidth = 1.5; x.stroke();
+  // the water, as far up as it stands, and the pieces in it, the far ones first
+  if (top > -.985){ x.save(); x.beginPath(); x.moveTo(-bkR(top), bkY(top)); x.lineTo(-BK.rb, BK.yb); x.ellipse(0, BK.yb, BK.rb, BK.eb, 0, Math.PI, 0, true); x.lineTo(bkR(top), bkY(top)); x.ellipse(0, bkY(top), bkR(top), bkE(top), 0, 0, Math.PI, false); x.closePath();
+    g = x.createLinearGradient(0, bkY(top), 0, BK.yb + BK.eb); g.addColorStop(0, night ? "rgba(150,195,235,.2)" : "rgba(196,228,242,.3)"); g.addColorStop(1, night ? "rgba(110,150,215,.26)" : "rgba(168,206,234,.36)"); x.fillStyle = g; x.fill(); x.clip();
+    for (i = 0; i < 5; i++){ var wy = BK.yb - (BK.yb - bkY(top)) * (.12 + .19 * i), wa = 2.2 + Math.sin(t * .7 + i * 1.9) * 1.2; x.beginPath();   // the light that moves in water, in soft waves
+      for (k = -BK.rt; k <= BK.rt; k += 6){ var wv = wy + Math.sin(k * .07 + t * (.8 + i * .13) + i * 2.3) * wa + Math.sin(k * .023 - t * .5 + i) * 2.4; if (k === -BK.rt) x.moveTo(k, wv); else x.lineTo(k, wv); }
+      x.strokeStyle = "rgba(255,255,255," + (night ? .1 : .2) + ")"; x.lineWidth = 2.6; x.stroke(); }
+    for (i = 0; i < PET.P.length; i++){ var p = PET.P[i], d = top - p.h; if (d <= 0) continue; for (k = 0; k < 3 && p.h > b[k]; k++){}
+      var dim = fa > .01 && k !== fi ? fa : 0, R0 = bkR(p.h) - 3.5, X = p.cx * R0 + Math.sin(t * .5 * p.tw + p.ph) * 1.7 + Math.sin(t * 5.2 + p.h * 2.4) * sl * 3.2, Y = bkY(p.h) + p.z * (bkE(p.h) - 1.5) + Math.cos(t * .43 * p.tw + p.ph * 1.7) * 1.2;
+      piece(p, X, Y, p.rot + t * p.sp, k, Math.min(1, d / .07) * (.66 + .3 * (p.z * .5 + .5)) * (1 - .66 * dim)); }
+    base(); x.restore();
+    // the face of the water: it tips when a choice has just changed, and never lies quite still
+    var tr = bkR(top), te = bkE(top); x.save(); x.translate(0, bkY(top)); x.rotate(Math.sin(t * 5.2) * sl * .045 + Math.sin(t * .9) * .006);
+    x.beginPath(); x.ellipse(0, 0, tr, te, 0, 0, TAU); x.fillStyle = night ? "rgba(170,205,240,.16)" : "rgba(255,255,255,.2)"; x.fill();
+    x.beginPath(); x.ellipse(Math.sin(t * .6) * 4, 0, tr * (.56 + .05 * Math.sin(t * 1.3)), te * (.5 + .06 * Math.sin(t * 1.1 + 1)), 0, 0, TAU); x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = .8; x.stroke();
+    x.beginPath(); x.ellipse(Math.sin(t * .45 + 2) * 6, 0, tr * (.82 + .03 * Math.sin(t * .9)), te * (.8 + .04 * Math.sin(t * 1.4)), 0, .4, 2.6); x.strokeStyle = "rgba(255,255,255,.34)"; x.lineWidth = .7; x.stroke(); x.restore(); }
+  // more than it holds: the pieces stand heaped over the rim before they go over
+  if (oa > .004){ var dome = 7 + 15 * amt, nh = Math.round(PET.H.length * (.35 + .65 * amt));
+    for (i = 0; i < PET.H.length; i++){ var hq = PET.H[i]; if (hq.k > nh / PET.H.length) continue; var rr = hq.cx * hq.cx + hq.z * hq.z, hg = dome * (.25 + .75 * hq.up) * (1 - rr) * (1 + .04 * Math.sin(t * 2.1 + hq.ph));
+      piece(hq, hq.cx * (BK.rt - 5) + Math.sin(t * .5 * hq.tw + hq.ph) * 1.2, BK.yt + hq.z * (BK.et - 2) - hg, hq.rot + t * hq.sp, live[Math.floor(hq.sh / 6 * live.length)], Math.min(1, oa / .03) * (.74 + .24 * (hq.z * .5 + .5))); } base(); }
   // the glass, in front: its sides and foot, the rim, a light down its left
-  x.strokeStyle = "rgba(255,255,255,.64)"; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-BK.rt, BK.yt); x.lineTo(-BK.rb, BK.yb); x.ellipse(0, BK.yb, BK.rb, BK.eb, 0, Math.PI, 0, true); x.lineTo(BK.rt, BK.yt); x.stroke();
-  x.beginPath(); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, Math.PI, 0, false); x.strokeStyle = "rgba(255,255,255,.52)"; x.lineWidth = 1; x.stroke();
-  x.beginPath(); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, 0, Math.PI, false); x.strokeStyle = "rgba(255,255,255,.96)"; x.lineWidth = 1.8; x.stroke();
-  g = x.createLinearGradient(0, BK.yt, 0, BK.yb); g.addColorStop(0, "rgba(255,255,255,.36)"); g.addColorStop(1, "rgba(255,255,255,.04)");
+  x.strokeStyle = "rgba(255,255,255,.66)"; x.lineWidth = 1.1; x.beginPath(); x.moveTo(-BK.rt, BK.yt); x.lineTo(-BK.rb, BK.yb); x.ellipse(0, BK.yb, BK.rb, BK.eb, 0, Math.PI, 0, true); x.lineTo(BK.rt, BK.yt); x.stroke();
+  x.beginPath(); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, Math.PI, 0, false); x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = .9; x.stroke();
+  x.beginPath(); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, 0, Math.PI, false); x.strokeStyle = "rgba(255,255,255,.96)"; x.lineWidth = 1.6; x.stroke();
+  g = x.createLinearGradient(0, BK.yt, 0, BK.yb); g.addColorStop(0, "rgba(255,255,255,.34)"); g.addColorStop(1, "rgba(255,255,255,.04)");
   x.beginPath(); x.moveTo(-BK.rt * .8, BK.yt + BK.et * .62); x.lineTo(-BK.rt * .68, BK.yt + BK.et * .76); x.lineTo(-BK.rb * .7, BK.yb + BK.eb * .62); x.lineTo(-BK.rb * .82, BK.yb + BK.eb * .5); x.closePath(); x.fillStyle = g; x.fill();
-  [-1, 1].forEach(function(sg){ x.beginPath(); x.arc(sg * (BK.rt + .5), BK.yt, 2.3, 0, TAU); x.fillStyle = "rgba(255,255,255,.94)"; x.fill(); });
-  // what does not fit: it stands over the rim and runs down the outside, in streams that grow with the sum
-  if (oa > .004){ var amt = Math.min(1, oa / .3), n = 2 + (oa > .08 ? 1 : 0) + (oa > .2 ? 1 : 0), F = [-.74, .68, .3, -.38];
-    x.beginPath(); x.ellipse(0, BK.yt, BK.rt, BK.et, 0, 0, Math.PI, false); x.strokeStyle = spill + ".92)"; x.lineWidth = 2.6 + 3 * amt; x.stroke();
-    for (k = 0; k < n; k++){ var f = F[k], sn = Math.sin(Math.acos(f)), w0 = (5 + 9 * amt) * (k < 2 ? 1 : .72), Lf = [], Rg = [], i, N = 22;
-      for (i = 0; i <= N; i++){ var v = i / N, h = 1 - 2 * v, mx = f * bkR(h) * 1.02, my = bkY(h) + bkE(h) * sn, w = w0 * (.62 + .38 * Math.cos(v * 1.4)) * (1 + .16 * Math.sin(v * 9 - t * 5.5 + k * 2.1)) * (v < .08 ? .7 + v * 3.75 : 1), wob = Math.sin(v * 6 - t * 3.1 + k) * 1.1 * v;
-        Lf.push([mx - w / 2 + wob, my]); Rg.push([mx + w / 2 + wob, my]); }
-      x.beginPath(); x.moveTo(Lf[0][0], Lf[0][1] - 1.5); Lf.forEach(function(p){ x.lineTo(p[0], p[1]); }); x.lineTo(Lf[N][0], Lf[N][1] + 5); x.lineTo(Rg[N][0], Rg[N][1] + 5); Rg.slice().reverse().forEach(function(p){ x.lineTo(p[0], p[1]); }); x.lineTo(Rg[0][0], Rg[0][1] - 1.5); x.closePath();
-      g = x.createLinearGradient(0, BK.yt, 0, BK.yb + 14); g.addColorStop(0, spill + ".93)"); g.addColorStop(1, spill + ".8)"); x.fillStyle = g; x.fill();
-      x.beginPath(); Lf.forEach(function(p, j){ if (j) x.lineTo(p[0] + w0 * .24, p[1]); else x.moveTo(p[0] + w0 * .24, p[1]); }); x.strokeStyle = "rgba(255,255,255,.42)"; x.lineWidth = .8; x.stroke();
-      for (i = 0; i < 2; i++){ var fall = (t * (.55 + .1 * k) + i * .5 + k * .37) % 1, dh = 1 - 2 * fall * fall, ddx = f * bkR(dh) * 1.02 + (i ? w0 * .9 : -w0 * .9), ddy = bkY(dh) + bkE(dh) * sn;   // drops beside each stream, falling faster as they go
-        x.beginPath(); x.ellipse(ddx, ddy, 1.3 + amt, 2.2 + 1.4 * amt, 0, 0, TAU); x.fillStyle = spill + (.86 * (1 - fall * fall * .6)).toFixed(2) + ")"; x.fill(); } } }
-  BLOB.drawn = performance.now();
+  [-1, 1].forEach(function(sg){ x.beginPath(); x.arc(sg * (BK.rt + .5), BK.yt, 2.1, 0, TAU); x.fillStyle = "rgba(255,255,255,.94)"; x.fill(); });
+  // what does not fit goes over the rim piece by piece and flutters down the outside, more of them the more is asked
+  if (oa > .004){ var ns = Math.round(PET.S.length * (.28 + .72 * amt));
+    for (i = 0; i < ns; i++){ var f = PET.S[i], pr = BLOB.still ? f.p0 : (t * f.v + f.p0) % 1, hh = 1 - 2 * pr * pr, sn0 = Math.sqrt(1 - f.f * f.f), sg0 = f.f < 0 ? -1 : 1;
+      var SX = f.f * bkR(hh) * 1.01 + sg0 * (2 + 9 * pr) + Math.sin(pr * 13 + f.sway) * 4.5 * pr, SY = bkY(hh) + bkE(hh) * sn0 + 2 - (pr < .08 ? (1 - pr / .08) * 3 : 0);
+      piece(f, SX, SY, f.rot + pr * 9 * (f.sp > 0 ? 1 : -1), live[Math.floor(f.k * live.length)], Math.min(1, pr / .06, (1 - pr) / .1) * Math.min(1, oa / .03), 1.25); } base(); }
+  base(); BLOB.drawn = performance.now();
 }
 function blobDraw(){
   if (FIG === "bucket") return bucketDraw();
@@ -3947,7 +3975,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261212-030626";
+var BUILD = "20261212-031204";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
