@@ -1815,6 +1815,8 @@ function geoDraw(){
     var c45 = contour(L2, sc);
     L.polygon(c45.map(mll), {color:"#7d3a6c", weight:1.6, dashArray:"4 6", fill:false, interactive:false}).addTo(g);
     L.polygon(c55.map(mll), {color:"#7d3a6c", weight:1.8, dashArray:"4 6", fillColor:"#b0609a", fillOpacity:.16, interactive:false}).addTo(g);
+    var c60 = contour(60, sc), far3 = function(c){ var o = sc.src[1].p; return c.reduce(function(a, q){ return a + Math.hypot(q[0] - o[0], q[1] - o[1]); }, 0) / c.length; };   // a third, smaller ring close around the data center: the 60 dBA line, always that level so it can be compared between choices
+    if (far3(c60) >= 25 && far3(c60) < far3(c55) * .95){ L.polygon(c60.map(mll), {color:"#7d3a6c", weight:1.8, dashArray:"2 5", fillColor:"#b0609a", fillOpacity:.22, interactive:false}).addTo(g); glab(mll(c60[63]), "60 dBA", "s near").addTo(g); }   // it is left out where the sound does not reach 60 dBA outside the machines
     glab(mll(c55[9]), "55 dBA", "s near").addTo(g); glab(mll(c45[27]), L2 === 45 ? "45 dBA" : Math.round(L2) + " dBA · the level at Costco", "s near").addTo(g);
     if (ST.d === "D2") L.polygon(belt(local(-6.5 * MSC - 72, -10 * MSC + 38, ST.px * MSC, ST.pz * MSC, ST.rot), local(-6.5 * MSC + 72, -10 * MSC + 38, ST.px * MSC, ST.pz * MSC, ST.rot), 12).map(mll), {color:"#3b7a66", weight:1.4, fillColor:"#7db3a8", fillOpacity:.5, interactive:false}).addTo(g);
     (ST.x || []).forEach(function(o, i){ var ly = o.k === "trees" ? L.polygon(belt(o.a, o.b, o.v).map(mll), {color:"#3b7a66", weight:1.4, fillColor:"#7db3a8", fillOpacity:.55}) : L.polyline([mll(o.a), mll(o.b)], {color:o.k === "wall" ? "#4f5c58" : "#6f9a5c", weight:o.k === "wall" ? 5 : 10, lineCap:"butt"});
@@ -4248,7 +4250,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261214-210656";
+var BUILD = "20261214-211546";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
