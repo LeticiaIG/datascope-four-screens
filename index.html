@@ -410,6 +410,7 @@ html body .leaflet-container,html body .maplibregl-map{font-family:var(--font)} 
 .csnd{display:inline-flex;align-items:center;gap:.5rem;font:inherit;font-size:.95rem;font-weight:700;border:0;border-radius:999px;padding:.5rem 1rem .5rem .8rem;background:var(--sunk);color:var(--ink);cursor:pointer;white-space:nowrap}
 .csnd svg{width:1.25rem;height:1.25rem} .csnd b{font-weight:700;color:var(--muted);min-width:1.7em;text-align:left}
 .csnd.on{background:var(--ink);color:#fff} .csnd.on b{color:#ffffffc7}
+.cnote{margin:0;padding:.3rem .8rem;border-radius:999px;background:var(--surface);box-shadow:0 2px 10px rgba(20,40,34,.14);font-size:.8rem;font-weight:500;color:var(--ink)} .cnote i{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#0d0e0f;margin-right:.5em;vertical-align:.08em}
 .ctod{display:inline-flex;align-items:center;gap:.5rem;padding:0 .5rem;font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap}
 .ctod input{width:9rem;margin:0;accent-color:var(--accent,#6d55b5);cursor:pointer}
 .cmore{display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:var(--sunk);color:var(--ink);cursor:pointer}
@@ -1806,7 +1807,8 @@ function satDraw(stage){
   glab([Math.max(cs[0][0], cs[1][0]), (cs[0][1] + cs[1][1]) / 2], "Data center", "dk", "top").addTo(g);
   s.places.forEach(function(q){ L.circleMarker([q[1], q[2]], {radius:5, color:"#fbfdfc", weight:2, fillColor:"#3b7a66", fillOpacity:1, interactive:false}).addTo(g); glab([q[1], q[2]], q[0], "", "right").addTo(g); });
 }
-function geoDraw(){
+function geoDraw(){ geoDraw0(); agTable(); }
+function geoDraw0(){
   var g = GEO.live, c = noiseAt(ST.px, ST.pz, ST.rot), open = S().open, r = r55() * MSC, cs; g.clearLayers();
   function mll(q){ return ll(q[0], q[1]); }
   if (open){   // the contours of the sound model, bent by whatever stands in the way; what was added; where the listener stands
@@ -2026,6 +2028,20 @@ function pricerHTML(){   // the budget and the prices, open to change: they are 
 // hour, from day to night. The arrow opens the rest: the windows on the walls (the voices on the left, the panel on the center), the view, the eye
 // height, the residents, the size. Everything set here is part of the shared state, so the walls follow in their own windows too.
 var CTL = {more:false, tT:0}, FILMQ = /[?&]film=1/.test(location.search);
+var AGSVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="7" r="2.1"/><circle cx="15" cy="5.5" r="2.1"/><circle cx="11" cy="13" r="2.1"/><circle cx="19" cy="14" r="2.1"/><circle cx="6" cy="18.5" r="2.1"/><circle cx="15" cy="20" r="2.1"/></svg>';
+// The agents are the residents of the 2020 Census, one dot for the same number of people everywhere, each placed at random inside its own block. They
+// are switched on and off at the table and are seen there, as black dots on the table's map; the walls do not draw them (?agents=wall brings them back there).
+var AGWALL = /[?&]agents=wall/.test(location.search);
+function agTable(){
+  var map = GEO.map; if (!map || !window.L) return;
+  if (!ST.ag || !S().open){ if (GEO.agL){ try { GEO.agM.removeLayer(GEO.agL); } catch(e){} GEO.agL = null; } return; }
+  if (AXO.agSite !== ST.site) loadBlocks();   // the table asks for them itself, also where no wall is in this window
+  if (GEO.agL && GEO.agM === map && GEO.agN === AXO.agents.length && GEO.agS === ST.site && map.hasLayer(GEO.agL)) return;
+  if (GEO.agL){ try { GEO.agM.removeLayer(GEO.agL); } catch(e){} }
+  var rr = L.canvas({padding:.5}), g = GEO.agL = L.layerGroup(); GEO.agM = map; GEO.agN = AXO.agents.length; GEO.agS = ST.site;
+  AXO.agents.forEach(function(a){ var q = ll(a.e, a.s); L.circleMarker([q[0], q[1]], {renderer:rr, radius:2.2, stroke:false, fillColor:"#0d0e0f", fillOpacity:.86, interactive:false}).addTo(g); });
+  g.addTo(map);
+}
 var VOXSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
 var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function ctlHTML(){
@@ -2035,6 +2051,7 @@ function ctlHTML(){
   return '<div class="ctl' + (CTL.more ? " more" : "") + '" id="ctl"><div class="cbar">' +
     '<button type="button" class="csnd' + (AXO.on ? " on" : "") + '" data-snd="' + (AXO.on ? "off" : "on") + '" aria-pressed="' + !!AXO.on + '" title="Listen to the plant from where “You” stands">' + SPKSVG + '<span>Sound</span><b>' + (AXO.on ? "On" : "Off") + '</b></button>' +
     '<button type="button" class="csnd cvv' + (ST.vv ? " on" : "") + '" data-vv="' + (ST.vv ? "off" : "on") + '" aria-pressed="' + !!ST.vv + '" title="Show or hide the local voices on the left wall">' + VOXSVG + '<span>Voices</span><b>' + (ST.vv ? "On" : "Off") + '</b></button>' +
+    '<button type="button" class="csnd cag' + (ST.ag ? " on" : "") + '" data-ag="' + (ST.ag ? "off" : "on") + '" aria-pressed="' + !!ST.ag + '" title="Show or hide the residents as black dots on this map">' + AGSVG + '<span>Agents</span><b>' + (ST.ag ? "On" : "Off") + '</b></button>' +
     '<label class="ctod" title="From day to night"><span aria-hidden="true">Day</span><input type="range" min="0" max="100" step="1" value="' + v + '" data-todr aria-label="From day to night"><span aria-hidden="true">Night</span></label>' +
     '<button type="button" class="cmore" data-cmore aria-expanded="' + CTL.more + '" aria-label="' + (CTL.more ? "Fewer options" : "More options") + '" title="' + (CTL.more ? "Fewer options" : "More options") + '">' + CHEV + '</button></div>' +
     (CTL.more ? '<div class="cmenu">' +
@@ -2043,8 +2060,8 @@ function ctlHTML(){
       row("Panel", sw("data-wp", [["1", "Show", ST.wp], ["0", "Hide", !ST.wp]]), "center wall") +
       row("View", sw("data-gv", [["on", "Ground", g], ["off", "Above", !g]])) +
       (g ? row("Eye height", sw("data-gh", GVH.map(function(h){ return [h, h + " m", GV.h === h]; }))) : "") +
-      row("Residents", sw("data-ag", [["on", "On", ST.ag], ["off", "Off", !ST.ag]])) +
-      row("Size", sw("data-big", [["ref", "Reference", !ST.big], ["big", "600 MW", ST.big]])) + '</div>' : '') + '</div>';
+      row("Size", sw("data-big", [["ref", "Reference", !ST.big], ["big", "600 MW", ST.big]])) + '</div>' : '') +
+    (ST.ag ? '<p class="cnote"><i></i>' + (AXO.err ? esc(AXO.err) : AXO.per && AXO.agents.length ? 'One black dot stands for ' + AXO.per + ' resident' + (AXO.per > 1 ? 's' : '') + ' · 2020 Census, by block' : 'Loading the census blocks…') + '</p>' : '') + '</div>';
 }
 function ctlDraw(){ var el = $("ctl"); if (el) el.outerHTML = ctlHTML(); }
 function todApply(){   // the hour between day and night: the dark comes on by degrees with the slider; past the middle it is night (the stars, the lamps, the 10 dB of the night)
@@ -3544,8 +3561,8 @@ function fetchBlocks(bb, site){
           if (b.polys.some(function(pl){ return inRing(q, pl[0]) && !pl.slice(1).some(function(h){ return inRing(q, h); }); })) pt = q; }
         if (!pt) pt = [(b.box[0] + b.box[2]) / 2, (b.box[1] + b.box[3]) / 2];
         AXO.agents.push({e:(pt[0] - c0[1]) * mx, s:(c0[0] - pt[1]) * MY, ph:R() * 6.28, sp:.25 + R() * .5, rad:8 + R() * 26, cls:-1, base:0, t0:0}); } });
-    axoHear(); axoKey();
-  }).catch(function(){ AXO.busy = false; if (AXO.agSite === site && !AXO.agents.length){ AXO.err = "The census blocks could not be loaded, so no residents are shown."; axoKey(); } });
+    axoHear(); axoKey(); agTable(); ctlDraw();
+  }).catch(function(){ AXO.busy = false; if (AXO.agSite === site && !AXO.agents.length){ AXO.err = "The census blocks could not be loaded, so no residents are shown."; axoKey(); ctlDraw(); } });
 }
 function standAt(q){ var f = focusM(), o = ear(); if (S().open && Math.hypot(q[0] - f[0], q[1] - f[1]) > 2200) ST.pan = [Math.round(f[0] + q[0] - o[0]), Math.round(f[1] + q[1] - o[1])];   // far from what the maps show: they come along
   ST.ear = [Math.round(q[0]), Math.round(q[1])]; render(); tell(); }
@@ -3600,7 +3617,7 @@ function axoFrame(ts){
       try { map.setPaintProperty("ring-solid", "line-opacity", ex); map.setPaintProperty("ring-glow", "line-opacity", eg); } catch(e){} } }
   AXO.last = ts;
   var c = cv.getContext("2d"), sec = still ? 0 : ts / 1000, sz0 = Math.max(3, Math.min(7.5, 3.6 * Math.pow(2, map.getZoom() - 15.7))), gb = GV.b * Math.PI / 180, gfx = Math.sin(gb), gfz = -Math.cos(gb); c.clearRect(0, 0, w, h);
-  if (ST.ag) for (var i = 0; i < AXO.agents.length; i++){
+  if (AGWALL && ST.ag) for (var i = 0; i < AXO.agents.length; i++){
     var a = AXO.agents[i], u = a.ph + sec * a.sp, ae = a.e + Math.cos(u) * a.rad, as = a.s + Math.sin(u * 1.3) * a.rad * .6, sz = sz0;
     if (gon){ var dx = ae - GV.pos[0], dz = as - GV.pos[1]; if (dx * gfx + dz * gfz < 10) continue; var dd = Math.hypot(dx, dz, GV.h); if (dd > 2400) continue; sz = Math.max(1.4, Math.min(9, 1.3 * GV.foc / dd)); }   // nearer residents are larger, those behind the eye are not drawn
     var q = ll(ae, as), p = map.project([q[1], q[0]]); if (p.x < -20 || p.y < -20 || p.x > w + 20 || p.y > h + 20) continue;
@@ -3699,7 +3716,7 @@ function sayCtl(text, t){   // the table's own controls, said aloud: each does e
     AXO.on = want && audioStart(); try { localStorage.setItem("dcscope-snd", AXO.on ? "1" : ""); } catch(e){} axoEar(); axoKey(); audioSet(); sndChip(); ctlDraw(); return said(AXO.on ? "sound on" : want ? "the browser did not let the sound start: press Sound once" : "sound off"); }
   if (dark || /\b(day|daytime|daylight|noon|morning)\b/.test(t)){ ST.tod = dark ? 1 : 0; todApply(); tell(); ctlDraw(); return said(dark ? "night" : "day"); }
   if (/\bpanel\b/.test(t)){ ST.wp = off ? false : on ? true : !ST.wp; panelsApply(); sndChip(); tell(); ctlDraw(); return said("center wall: panel " + (ST.wp ? "shown" : "hidden")); }
-  if (/\b(residents?|people)\b/.test(t)){ ST.ag = off ? false : on ? true : !ST.ag; axoKey(); tell(); ctlDraw(); return said("residents " + (ST.ag ? "on" : "off")); }
+  if (/\b(agents?|residents?|people)\b/.test(t)){ ST.ag = off ? false : on ? true : !ST.ag; axoKey(); tell(); agTable(); ctlDraw(); return said("table: agents " + (ST.ag ? "on" : "off")); }
   if (far || /\b(ground|eye level|street level)\b/.test(t)){ GV.on = !far; GV.auto = true; GV.bTo = null; GV.to = null; gvSave(); if (ST.look != null){ ST.look = null; tell(); } render(); return said(far ? "seen from above" : "seen from the ground"); }
   return false;
 }
@@ -4067,7 +4084,7 @@ document.addEventListener("click", function(ev){
   if ((b = T.closest("[data-own]"))){ var w = b.getAttribute("data-own");
     if (w === "undo"){ ST.x = (ST.x || []).slice(0, -1); render(); tell(); } else if (w === "clear"){ ST.x = []; render(); tell(); } else { OWN.tool = OWN.tool === w ? null : w; OWN.a = null; PTT.that = PTT.wait = false; render(); }
     return; }
-  if ((b = T.closest("[data-ag]"))){ ST.ag = b.getAttribute("data-ag") === "on"; axoKey(); tell(); ctlDraw(); return; }
+  if ((b = T.closest("[data-ag]"))){ ST.ag = b.getAttribute("data-ag") === "on"; axoKey(); tell(); agTable(); ctlDraw(); return; }
   if ((b = T.closest("[data-cmore]"))){ CTL.more = !CTL.more; ctlDraw(); var nb = document.querySelector("[data-cmore]"); if (nb) nb.focus(); return; }
   if ((b = T.closest("[data-vf]"))){ ST.vf = +b.getAttribute("data-vf") || 0; vlayFront(); tell(); ctlDraw(); return; }   // another layer of the voices comes to the front on the left wall
   if ((b = T.closest("[data-wp]"))){ ST.wp = b.getAttribute("data-wp") === "1"; panelsApply(); sndChip(); tell(); ctlDraw(); return; }
@@ -4250,7 +4267,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261214-211546";
+var BUILD = "20261214-213010";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
