@@ -153,6 +153,13 @@ Applied as: the distance at which the data center is at its lowest (d = 1) is no
 plant instead of the farthest site (about 2000 m). Set by `datacenter.lowpass.far_m` in `audio.json`.
 At Costco (about 725 m) and The Langford (about 745 m) d goes from about 0.35 to about 0.8.
 
+## Prompt 12 · 16 December 2026 · the gains behind a button
+
+> for the gains can you add it next tothe sound off named gains, it should be hiddne unless we click on the gains
+
+Applied as: a "Gains" button beside the Sound button on the table's bar. The drop-down and its
+slider are hidden until it is pressed, and hidden again when it is pressed once more.
+
 ---
 
 ## How the prompts were applied

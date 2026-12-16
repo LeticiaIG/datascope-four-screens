@@ -412,7 +412,7 @@ html body .leaflet-container,html body .maplibregl-map{font-family:var(--font)} 
 .csnd.on{background:var(--ink);color:#fff} .csnd.on b{color:#ffffffc7}
 .chd{margin:.35rem 0 0;padding-top:.5rem;border-top:1px solid var(--line);font-size:.78rem;font-weight:700;color:var(--muted)}
 .cgain{display:inline-flex;align-items:center;gap:.5rem} .cgain input{width:8.5rem;accent-color:#6d55b5} .cgain output{min-width:3.4em;text-align:right;font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}
-.cnote:empty{display:none}
+.cnote:empty{display:none} .csnd.cgn{padding:.5rem .95rem}
 .cmix{display:flex;align-items:center;gap:.6rem;background:var(--surface);border-radius:999px;padding:.3rem .8rem .3rem .4rem;box-shadow:0 2px 10px rgba(20,40,34,.14)} .cmix select{font:inherit;font-size:.86rem;font-weight:600;border:0;border-radius:999px;padding:.35rem .6rem;background:var(--sunk);color:var(--ink);cursor:pointer} .ctest{font:inherit;font-size:.82rem;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;background:var(--sunk);color:var(--ink);cursor:pointer}
 .cnote{margin:0;padding:.3rem .8rem;border-radius:999px;background:var(--surface);box-shadow:0 2px 10px rgba(20,40,34,.14);font-size:.8rem;font-weight:500;color:var(--ink)} .cnote i{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#0d0e0f;margin-right:.5em;vertical-align:.08em}
 .ctod{display:inline-flex;align-items:center;gap:.5rem;padding:0 .5rem;font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap}
@@ -2060,6 +2060,7 @@ function ctlHTML(){
   function row(name, body, where){ return '<div class="crow"><span>' + name + (where ? '<small>' + where + '</small>' : '') + '</span>' + body + '</div>'; }
   return '<div class="ctl' + (CTL.more ? " more" : "") + '" id="ctl"><div class="cbar">' +
     '<button type="button" class="csnd' + (AXO.on ? " on" : "") + '" data-snd="' + (AXO.on ? "off" : "on") + '" aria-pressed="' + !!AXO.on + '" title="Listen to the plant from where “You” stands">' + SPKSVG + '<span>Sound</span><b>' + (AXO.on ? "On" : "Off") + '</b></button>' +
+    (SND.cfg ? '<button type="button" class="csnd cgn' + (CTL.gains ? " on" : "") + '" data-gains aria-expanded="' + !!CTL.gains + '" title="Show or hide the level of each recording">Gains</button>' : '') +
     '<button type="button" class="csnd cvv' + (ST.vv ? " on" : "") + '" data-vv="' + (ST.vv ? "off" : "on") + '" aria-pressed="' + !!ST.vv + '" title="Show or hide the local voices on the left wall">' + VOXSVG + '<span>Voices</span><b>' + (ST.vv ? "On" : "Off") + '</b></button>' +
     '<button type="button" class="csnd cag' + (ST.ag ? " on" : "") + '" data-ag="' + (ST.ag ? "off" : "on") + '" aria-pressed="' + !!ST.ag + '" title="Show or hide the residents as black dots on this map">' + AGSVG + '<span>Agents</span><b>' + (ST.ag ? "On" : "Off") + '</b></button>' +
     '<label class="ctod" title="From day to night"><span aria-hidden="true">Day</span><input type="range" min="0" max="100" step="1" value="' + v + '" data-todr aria-label="From day to night"><span aria-hidden="true">Night</span></label>' +
@@ -2073,7 +2074,7 @@ function ctlHTML(){
       row("Size", sw("data-big", [["ref", "Reference", !ST.big], ["big", "600 MW", ST.big]])) +
       (SND.cfg ? '<div class="chd">Sound mix</div>' + row("Outputs", '<button type="button" class="ctest" data-stest>Test 1, 2, 3, 4</button>') + row("Data center", sw("data-sdc", [["on", "On", ST.sdc !== false], ["off", "Off", ST.sdc === false]])) +
         sndSites().map(function(x){ var v = sndDb(x.id), r = SND.cfg.sites.gain_db || {}; return row(esc(x.label), '<span class="cgain"><input type="range" min="' + (r.min != null ? r.min : -24) + '" max="' + (r.max != null ? r.max : 6) + '" step="' + (r.step || 1) + '" value="' + v + '" data-sg="' + esc(x.id) + '" aria-label="Level of the ' + esc(x.label) + ' recording, in decibels"><output>' + (v > 0 ? "+" : "") + v + ' dB</output></span>', esc(x.name)); }).join("") : '') + '</div>' : '') +
-    (SND.cfg ? (function(){ var list = [{id:"datacenter", label:"Data center"}].concat(sndSites()), cur = list.filter(function(x){ return x.id === CTL.mix; })[0] || list[0], v = sndDb(cur.id), r = SND.cfg.sites.gain_db || {};   // one level for each recording, kept on this computer
+    (SND.cfg && CTL.gains ? (function(){ var list = [{id:"datacenter", label:"Data center"}].concat(sndSites()), cur = list.filter(function(x){ return x.id === CTL.mix; })[0] || list[0], v = sndDb(cur.id), r = SND.cfg.sites.gain_db || {};   // one level for each recording, kept on this computer
       return '<div class="cmix"><select data-smix aria-label="Recording to set the level of">' + list.map(function(x){ var w = sndDb(x.id); return '<option value="' + esc(x.id) + '"' + (x === cur ? " selected" : "") + '>' + esc(x.label) + (w ? " (" + (w > 0 ? "+" : "") + w + " dB)" : "") + '</option>'; }).join("") + '</select>' +
         '<span class="cgain"><input type="range" min="' + (r.min != null ? r.min : -24) + '" max="' + (r.max != null ? r.max : 6) + '" step="' + (r.step || 1) + '" value="' + v + '" data-sg="' + esc(cur.id) + '" aria-label="Level of the ' + esc(cur.label) + ' recording, in decibels"><output>' + (v > 0 ? "+" : "") + v + ' dB</output></span></div>'; })() : '') +
     (AXO.on && SND.cfg ? '<p class="cnote" id="sndnow">' + esc(SND.txt || "") + '</p>' : '') +
@@ -4162,6 +4163,7 @@ document.addEventListener("click", function(ev){
     if (w === "undo"){ ST.x = (ST.x || []).slice(0, -1); render(); tell(); } else if (w === "clear"){ ST.x = []; render(); tell(); } else { OWN.tool = OWN.tool === w ? null : w; OWN.a = null; PTT.that = PTT.wait = false; render(); }
     return; }
   if ((b = T.closest("[data-stest]"))){ b.textContent = "Playing 1, 2, 3, 4…"; var msg = sndTest(); setTimeout(function(){ ctlDraw(); }, 6500); if (!/^Outputs/.test(msg)) b.textContent = msg; return; }
+  if ((b = T.closest("[data-gains]"))){ CTL.gains = !CTL.gains; ctlDraw(); return; }
   if ((b = T.closest("[data-sdc]"))){ ST.sdc = b.getAttribute("data-sdc") === "on"; tell(); ctlDraw(); audioSet(); return; }
   if ((b = T.closest("[data-ag]"))){ ST.ag = b.getAttribute("data-ag") === "on"; axoKey(); tell(); agTable(); ctlDraw(); return; }
   if ((b = T.closest("[data-cmore]"))){ CTL.more = !CTL.more; ctlDraw(); var nb = document.querySelector("[data-cmore]"); if (nb) nb.focus(); return; }
@@ -4349,7 +4351,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261216-193024";
+var BUILD = "20261216-193226";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
