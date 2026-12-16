@@ -305,7 +305,7 @@ a.lab{text-decoration:none}
 .vkey{position:absolute;left:2.2rem;top:8.4rem;margin:0;font-size:.84rem;line-height:1.5;font-weight:500;color:#33284f;text-shadow:0 0 .6em #fff,0 0 .25em #fff}
 .vkey i{display:inline-block;width:.72em;height:.72em;border-radius:50%;margin:0 .35em 0 0;background:#33284f} .vkey i.o{margin-left:.9em;background:#fff;box-shadow:inset 0 0 0 .15em #33284f}
 .stage.lnight .vkey{color:#f1ecff;text-shadow:0 0 .5em #0a142ccc} .stage.lnight .vth .vst{stroke:#f1ecff}
-.tvp{cursor:pointer}
+.tvp{cursor:pointer} .sndp{cursor:pointer}
 .vth{position:absolute;inset:0;width:100%;height:100%;overflow:visible} .vth path{fill:none;stroke:#33284f;stroke-opacity:.55} .vth ellipse{fill:#33284f;fill-opacity:.6}
 .stage.lnight .vbn{color:#f1ecff;text-shadow:0 0 .5em #0a142ccc} .stage.lnight .vbn small{color:#d9d3ee;text-shadow:none} .stage.lnight .vth path{stroke:#f1ecff} .stage.lnight .vth ellipse{fill:#f1ecff}
 @media (prefers-reduced-motion: reduce){ .vband{transition:none} }
@@ -410,6 +410,9 @@ html body .leaflet-container,html body .maplibregl-map{font-family:var(--font)} 
 .csnd{display:inline-flex;align-items:center;gap:.5rem;font:inherit;font-size:.95rem;font-weight:700;border:0;border-radius:999px;padding:.5rem 1rem .5rem .8rem;background:var(--sunk);color:var(--ink);cursor:pointer;white-space:nowrap}
 .csnd svg{width:1.25rem;height:1.25rem} .csnd b{font-weight:700;color:var(--muted);min-width:1.7em;text-align:left}
 .csnd.on{background:var(--ink);color:#fff} .csnd.on b{color:#ffffffc7}
+.chd{margin:.35rem 0 0;padding-top:.5rem;border-top:1px solid var(--line);font-size:.78rem;font-weight:700;color:var(--muted)}
+.cgain{display:inline-flex;align-items:center;gap:.5rem} .cgain input{width:8.5rem;accent-color:#6d55b5} .cgain output{min-width:3.4em;text-align:right;font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}
+.cnote:empty{display:none}
 .cnote{margin:0;padding:.3rem .8rem;border-radius:999px;background:var(--surface);box-shadow:0 2px 10px rgba(20,40,34,.14);font-size:.8rem;font-weight:500;color:var(--ink)} .cnote i{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#0d0e0f;margin-right:.5em;vertical-align:.08em}
 .ctod{display:inline-flex;align-items:center;gap:.5rem;padding:0 .5rem;font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap}
 .ctod input{width:9rem;margin:0;accent-color:var(--accent,#6d55b5);cursor:pointer}
@@ -1807,7 +1810,13 @@ function satDraw(stage){
   glab([Math.max(cs[0][0], cs[1][0]), (cs[0][1] + cs[1][1]) / 2], "Data center", "dk", "top").addTo(g);
   s.places.forEach(function(q){ L.circleMarker([q[1], q[2]], {radius:5, color:"#fbfdfc", weight:2, fillColor:"#3b7a66", fillOpacity:1, interactive:false}).addTo(g); glab([q[1], q[2]], q[0], "", "right").addTo(g); });
 }
-function geoDraw(){ geoDraw0(); agTable(); }
+function geoDraw(){ geoDraw0(); agTable(); sndPoints(); }
+function sndPoints(){   // where a recording was made to be heard from: a tap puts "You" there
+  var map = GEO.map, g = GEO.live; if (!map || !g || !window.L) return; if (!SND.cfg){ sndCfg(); return; } var act = sndAt();
+  sndSites().forEach(function(x){ var on = act === x;
+    L.circleMarker([x.lat, x.lng], {radius:11, color:on ? "#6d55b5" : "#221f33", weight:on ? 3.2 : 1.8, dashArray:on ? null : "2 4", fillColor:"#6d55b5", fillOpacity:on ? .22 : .02, bubblingMouseEvents:false, className:"sndp"}).on("click", function(){ standAt(vplXY([x.lat, x.lng])); }).addTo(g);
+    if (x.new_on_map){ L.circleMarker([x.lat, x.lng], {radius:5, color:"#fbfdfc", weight:2, fillColor:"#3b7a66", fillOpacity:1, interactive:false}).addTo(g); glab([x.lat, x.lng], x.name, "", "right").addTo(g); } });
+}
 function geoDraw0(){
   var g = GEO.live, c = noiseAt(ST.px, ST.pz, ST.rot), open = S().open, r = r55() * MSC, cs; g.clearLayers();
   function mll(q){ return ll(q[0], q[1]); }
@@ -2060,7 +2069,10 @@ function ctlHTML(){
       row("Panel", sw("data-wp", [["1", "Show", ST.wp], ["0", "Hide", !ST.wp]]), "center wall") +
       row("View", sw("data-gv", [["on", "Ground", g], ["off", "Above", !g]])) +
       (g ? row("Eye height", sw("data-gh", GVH.map(function(h){ return [h, h + " m", GV.h === h]; }))) : "") +
-      row("Size", sw("data-big", [["ref", "Reference", !ST.big], ["big", "600 MW", ST.big]])) + '</div>' : '') +
+      row("Size", sw("data-big", [["ref", "Reference", !ST.big], ["big", "600 MW", ST.big]])) +
+      (SND.cfg ? '<div class="chd">Sound mix</div>' + row("Data center", sw("data-sdc", [["on", "On", ST.sdc !== false], ["off", "Off", ST.sdc === false]])) +
+        sndSites().map(function(x){ var v = sndDb(x.id), r = SND.cfg.sites.gain_db || {}; return row(esc(x.label), '<span class="cgain"><input type="range" min="' + (r.min != null ? r.min : -24) + '" max="' + (r.max != null ? r.max : 6) + '" step="' + (r.step || 1) + '" value="' + v + '" data-sg="' + esc(x.id) + '" aria-label="Level of the ' + esc(x.label) + ' recording, in decibels"><output>' + (v > 0 ? "+" : "") + v + ' dB</output></span>', esc(x.name)); }).join("") : '') + '</div>' : '') +
+    (AXO.on && SND.cfg ? '<p class="cnote" id="sndnow">' + esc(SND.txt || "") + '</p>' : '') +
     (ST.ag ? '<p class="cnote"><i></i>' + (AXO.err ? esc(AXO.err) : AXO.per && AXO.agents.length ? 'One black dot stands for ' + AXO.per + ' resident' + (AXO.per > 1 ? 's' : '') + ' · 2020 Census, by block' : 'Loading the census blocks…') + '</p>' : '') + '</div>';
 }
 function ctlDraw(){ var el = $("ctl"); if (el) el.outerHTML = ctlHTML(); }
@@ -3639,7 +3651,7 @@ function axoDraw(stage){
 // The sound of the equipment, made in the browser: a rush of air and a low hum. How loud it is follows what the model says is heard at the pin
 // (distance, design, cooling, what stands in the way), through the table SNDT below; how it is colored (brighter and more fan for dry cooling, softer for the economizers) is an impression, not a recording.
 function audioStart(){
-  var A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
+  var A = window.AudioContext || window.webkitAudioContext; if (!A) return false; sndCfg();
   if (!AXO.audio){ var ctx = new A(), len = Math.floor(ctx.sampleRate * 3), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0), b0 = 0, b1 = 0, b2 = 0, R = rng(9), i, F = 3000;
     for (i = 0; i < len; i++){ var w = R() * 2 - 1; b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * .1848) * .15; }
     for (i = 0; i < F; i++){ var k = i / F; d[i] = d[i] * k + d[len - F + i] * (1 - k); }   // the loop closes without a click
@@ -3660,10 +3672,61 @@ function audioSet(){
   var a = AXO.audio; if (!a) return; var wall = !!(AXO.el && AXO.el.isConnected && AXO.sc), live = AXO.on && (wall || S().open), now = a.ctx.currentTime, L = AXO.earL, D = AXO.earD, T = {T1:[900, 110, .05], T2:[1700, 146, .17], T3:[620, 92, .03], T4:[900, 110, .05]}[ST.t];
   if (live && !wall){ var h = heard2(ST); L = h.now; D = h.far; }   // the table alone, with no wall in this window: the same level, taken at the pin
   var g = live ? sndGain(L + (wall && AXO.night ? NIGHTDB : 0)) : 0;   // at night the same sound counts as 10 dB more
-  a.out.gain.setTargetAtTime(g, now, .2);
-  if (a.amb) a.amb.gain.setTargetAtTime(live && g > 0 ? (AXO.night ? .02 : .04) : 0, now, .6);   // a soft background behind the plant, for the ear only, softer at night; where the plant is not heard there is no sound at all, so far away is silence
+  var rec = sndSet(live, g, D, now);   // the recordings, where they can be played: the same level, by the same table
+  a.out.gain.setTargetAtTime(rec ? 0 : g, now, .2);   // the sound made in the browser is heard only until, or unless, the recording plays
+  if (a.amb) a.amb.gain.setTargetAtTime(!rec && live && g > 0 ? (AXO.night ? .02 : .04) : 0, now, .6);   // a soft background behind the plant, for the ear only, softer at night; where the plant is not heard there is no sound at all, so far away is silence
   a.lp.frequency.setTargetAtTime(T[0] * Math.max(.4, Math.min(1, 220 / Math.max(40, D || 1e4))), now, .3); a.hum.frequency.setTargetAtTime(T[1], now, .3); a.hg.gain.setTargetAtTime(T[2] * Math.min(1, g * 2 + .15), now, .3);   // farther away it is duller, and the hum sinks with it
 }
+// ---------- the recordings: a mixer of four channels ----------
+// Everything about the recordings is read from sounds/audio.json; the instructions those numbers come from are kept word for word in
+// sounds/AUDIO_PROMPTS.md. Two layers are summed. The data center loops all the time: its channels 1 and 2 go to the subwoofers as they are, its
+// channels 3 and 4 go to the main speakers through a low-pass that closes with distance. Its level is the page's own (the model's dBA where "You"
+// stands, through SNDT). One site recording at a time plays with it, unfiltered: that of the sound point "You" stands at.
+var SND = {cfg:null, tried:false, bad:false, rec:{}, now:null};
+function sndCfg(){
+  if (SND.tried || !S().open) return; SND.tried = true;
+  fetch("sounds/audio.json").then(function(r){ if (!r.ok) throw new Error("audio"); return r.json(); }).then(function(j){ SND.cfg = j; if (GEO.map && GEO.live) geoDraw(); ctlDraw(); audioSet(); }).catch(function(){ SND.bad = true; });
+}
+function sndSites(){ var c = SND.cfg; return c && c.sites && Array.isArray(c.sites[ST.site]) ? c.sites[ST.site] : []; }
+function sndAt(){   // the sound point You stands at: the nearest one within the radius, or none
+  var st = SND.cfg && SND.cfg.sites || {}, e = ear(), ad = st.radius_m || 250, act = null; sndSites().forEach(function(x){ var q = vplXY([x.lat, x.lng]), d = Math.hypot(q[0] - e[0], q[1] - e[1]); if (d <= ad){ ad = d; act = x; } }); return act;
+}
+function sndDb(id){ var c = SND.cfg, r = c && c.sites && c.sites.gain_db || {}, v = ST.sg && typeof ST.sg[id] === "number" && isFinite(ST.sg[id]) ? ST.sg[id] : (r["default"] || 0); return Math.max(r.min != null ? r.min : -24, Math.min(r.max != null ? r.max : 6, v)); }
+function sndPlay(file, node, key){   // one recording: fetched and decoded the first time it is wanted, then left looping for good
+  var a = AXO.audio, r = SND.rec[key] = {ok:false, bad:false};
+  fetch("sounds/" + file).then(function(x){ if (!x.ok) throw new Error("file"); return x.arrayBuffer(); }).then(function(b){ return new Promise(function(res, rej){ a.ctx.decodeAudioData(b, res, rej); }); })
+    .then(function(buf){ var src = a.ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(node); src.start(); r.ok = true; r.ch = buf.numberOfChannels; audioSet(); }).catch(function(){ r.bad = true; audioSet(); });
+}
+function sndGraph(){
+  var a = AXO.audio, c = SND.cfg; if (!a || !c || a.mix || !c.datacenter) return; var ctx = a.ctx, d = ctx.destination, four = false, lpc = c.datacenter.lowpass || {};
+  try { if (d.maxChannelCount >= 4){ d.channelCount = 4; d.channelCountMode = "explicit"; d.channelInterpretation = "discrete"; four = true; } } catch(e){ four = false; }   // four outputs, each its own; with only two, the browser folds the four into them
+  var master = ctx.createGain(); master.channelCount = 4; master.channelCountMode = "explicit"; master.channelInterpretation = "discrete"; master.gain.value = 0; master.connect(d);
+  var tog = ctx.createGain(), law = ctx.createGain(), sp = ctx.createChannelSplitter(4), subIn = ctx.createChannelMerger(2), mainIn = ctx.createChannelMerger(2), lp = ctx.createBiquadFilter(), subOut = ctx.createChannelSplitter(2), mainOut = ctx.createChannelSplitter(2), mix = ctx.createChannelMerger(4);
+  law.gain.value = 0; lp.type = "lowpass"; lp.Q.value = 20 * Math.log10(lpc.q || .707); lp.frequency.value = lpc.near_hz || 6000;   // the browser takes the Q of a low-pass in decibels: 0.707 is -3 dB, the flat second-order filter
+  tog.connect(law); law.connect(sp); sp.connect(subIn, 0, 0); sp.connect(subIn, 1, 1); sp.connect(mainIn, 2, 0); sp.connect(mainIn, 3, 1);
+  subIn.connect(subOut); mainIn.connect(lp); lp.connect(mainOut); subOut.connect(mix, 0, 0); subOut.connect(mix, 1, 1); mainOut.connect(mix, 0, 2); mainOut.connect(mix, 1, 3); mix.connect(master);
+  a.mix = {master:master, tog:tog, law:law, lp:lp, four:four, site:{}, dcOn:null};
+  sndPlay(c.datacenter.file, tog, "dc");
+}
+function sndSet(live, g, D, now){   // called with every change: where You stands, what is chosen, the switches
+  var a = AXO.audio, c = SND.cfg, m; if (!a || !c) return false; if (!a.mix){ if (!live) return false; sndGraph(); } m = a.mix; if (!m) return false;
+  var dc = c.datacenter, lpc = dc.lowpass || {}, tau = (c.ramp_s || .9) / 3.6, st = c.sites || {}, sites = sndSites(), f = focusM(), far = 0, act = sndAt(), ready = !!(SND.rec.dc && SND.rec.dc.ok);
+  sites.forEach(function(x){ var q = vplXY([x.lat, x.lng]); far = Math.max(far, Math.hypot(q[0] - f[0], q[1] - f[1])); });
+  var near = lpc.near_m || 0, d = far > near ? Math.max(0, Math.min(1, ((isFinite(D) ? D : far) - near) / (far - near))) : 0, cut = (lpc.near_hz || 6000) * Math.pow((lpc.far_hz || 320) / (lpc.near_hz || 6000), d), on = ST.sdc !== false, lvl = Math.min(dc.max_gain || 1, g);
+  m.master.gain.setTargetAtTime(live ? 1 : 0, now, .08); m.law.gain.setTargetAtTime(live ? lvl : 0, now, tau); m.lp.frequency.setTargetAtTime(cut, now, tau);
+  if (m.dcOn !== on){ var tg = m.tog.gain, t1 = now + (m.dcOn === null ? 0 : dc.toggle_fade_s || .5); try { tg.cancelScheduledValues(now); tg.setValueAtTime(tg.value, now); tg.linearRampToValueAtTime(on ? 1 : 0, t1); } catch(err){ tg.value = on ? 1 : 0; } m.dcOn = on; }   // the loop goes on underneath
+  sites.forEach(function(x){ var n = m.site[x.id]; if (!n && live && act === x){ n = m.site[x.id] = a.ctx.createGain(); n.gain.value = 0; n.connect(m.master); sndPlay(x.file, n, x.id); }
+    if (n) n.gain.setTargetAtTime(live && act === x && SND.rec[x.id] && SND.rec[x.id].ok ? Math.pow(10, sndDb(x.id) / 20) : 0, now, (st.crossfade_s || 1.2) / 3.4); });
+  SND.now = {live:live, d:+d.toFixed(3), cutoff_hz:Math.round(cut), level:+lvl.toFixed(3), datacenter:on, datacenter_ready:ready, site:act ? act.id : null, site_db:act ? sndDb(act.id) : null, site_ready:!!(act && SND.rec[act.id] && SND.rec[act.id].ok), outputs:m.four ? 4 : 2, far_m:Math.round(far), from_plant_m:isFinite(D) ? Math.round(D) : null};
+  SND.txt = !live ? "" : (on ? "Data center" + (ready ? "" : " (loading)") + " · low-pass " + Math.round(cut).toLocaleString("en-US") + " Hz" : "Data center off") + " · " + (act ? act.label + (SND.now.site_ready ? "" : " (loading)") + (sndDb(act.id) ? " " + (sndDb(act.id) > 0 ? "+" : "") + sndDb(act.id) + " dB" : "") : "no site here") + " · " + (m.four ? "4 outputs" : "2 outputs, the four folded");
+  var el = $("sndnow"); if (el && el.textContent !== SND.txt) el.textContent = SND.txt;
+  return ready;
+}
+window.dcSound = function(meter){   // for checking by hand: dcSound() says what the mixer is set to, dcSound("meter") the level leaving each of the four channels now, in dB
+  var a = AXO.audio, m = a && a.mix; if (!meter || !m) return SND.now;
+  if (!m.an){ var sp = a.ctx.createChannelSplitter(4); m.master.connect(sp); m.an = [0, 1, 2, 3].map(function(i){ var n = a.ctx.createAnalyser(); n.fftSize = 8192; sp.connect(n, i); return n; }); }
+  return m.an.map(function(n){ var b = new Float32Array(n.fftSize), t = 0, i; n.getFloatTimeDomainData(b); for (i = 0; i < b.length; i++) t += b[i] * b[i]; t = Math.sqrt(t / b.length); return t > 0 ? +(20 * Math.log10(t)).toFixed(1) : null; });
+};
 // ---------- put that there: point at a thing, point at a place, say what to do ----------
 // Pointing always works: tap the data center, then tap where it should go. Where the browser can listen (Chrome, Edge, Safari) the microphone
 // takes commands on the table, dictates a voice on the sentiment map and asks questions on the right wall. The browser's own service turns speech into text.
@@ -3978,6 +4041,7 @@ function adopt(raw){
     if (o.rw === "analysis" || o.rw === "metrics") ST.rw = o.rw;
     if (o.site === "mi" || o.site === "tx") ST.site = o.site;
     if (typeof o.ag === "boolean") ST.ag = o.ag; if (typeof o.big === "boolean") ST.big = o.big; ST.vo = o.vo === true; ST.vv = o.vv !== false; ST.wp = o.wp === true; ST.vf = o.vf === 1 || o.vf === 2 ? o.vf : 0; ST.vs = typeof o.vs === "string" && /^[psv]\d{1,4}$/.test(o.vs) ? o.vs : null; if (typeof o.tod === "number" && isFinite(o.tod)) ST.tod = Math.max(0, Math.min(1, o.tod));
+    ST.sdc = o.sdc !== false; ST.sg = {}; if (o.sg && typeof o.sg === "object") Object.keys(o.sg).slice(0, 12).forEach(function(k){ if (/^[a-z]{2,16}$/.test(k) && typeof o.sg[k] === "number" && isFinite(o.sg[k])) ST.sg[k] = Math.max(-60, Math.min(12, o.sg[k])); });
     if ([3, 6, 9].indexOf(o.hw) >= 0) ST.hw = o.hw; if ([2, 4, 6].indexOf(o.hb) >= 0) ST.hb = o.hb;
     function pt(q){ return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]) && Math.abs(q[0]) < 30000 && Math.abs(q[1]) < 30000; }
     ST.ear = pt(o.ear) ? [+o.ear[0], +o.ear[1]] : null; ST.pan = pt(o.pan) ? [+o.pan[0], +o.pan[1]] : [0, 0]; var lk0 = ST.look; ST.look = typeof o.look === "number" && isFinite(o.look) ? o.look : null; if (ST.look != null && ST.look !== lk0) gvLookTo(ST.look);
@@ -4084,6 +4148,7 @@ document.addEventListener("click", function(ev){
   if ((b = T.closest("[data-own]"))){ var w = b.getAttribute("data-own");
     if (w === "undo"){ ST.x = (ST.x || []).slice(0, -1); render(); tell(); } else if (w === "clear"){ ST.x = []; render(); tell(); } else { OWN.tool = OWN.tool === w ? null : w; OWN.a = null; PTT.that = PTT.wait = false; render(); }
     return; }
+  if ((b = T.closest("[data-sdc]"))){ ST.sdc = b.getAttribute("data-sdc") === "on"; tell(); ctlDraw(); audioSet(); return; }
   if ((b = T.closest("[data-ag]"))){ ST.ag = b.getAttribute("data-ag") === "on"; axoKey(); tell(); agTable(); ctlDraw(); return; }
   if ((b = T.closest("[data-cmore]"))){ CTL.more = !CTL.more; ctlDraw(); var nb = document.querySelector("[data-cmore]"); if (nb) nb.focus(); return; }
   if ((b = T.closest("[data-vf]"))){ ST.vf = +b.getAttribute("data-vf") || 0; vlayFront(); tell(); ctlDraw(); return; }   // another layer of the voices comes to the front on the left wall
@@ -4125,7 +4190,9 @@ document.addEventListener("submit", function(ev){ if (!ev.target || ev.target.id
 document.addEventListener("input", function(ev){ if (ev.target && ev.target.id === "askq") SEL.text = ev.target.value; });
 document.addEventListener("input", function(ev){ var T = ev.target; if (!T || !T.hasAttribute || !T.hasAttribute("data-todr")) return;   // the slider of the hour: this window follows at once, the others a moment later
   ST.tod = Math.max(0, Math.min(1, +T.value / 100)); todApply(); clearTimeout(CTL.tT); CTL.tT = setTimeout(tell, 160); });
-document.addEventListener("change", function(ev){ var T = ev.target; if (T && T.hasAttribute && T.hasAttribute("data-todr")){ clearTimeout(CTL.tT); tell(); } });
+document.addEventListener("change", function(ev){ var T = ev.target; if (T && T.hasAttribute && (T.hasAttribute("data-todr") || T.hasAttribute("data-sg"))){ clearTimeout(CTL.tT); tell(); } });
+document.addEventListener("input", function(ev){ var T = ev.target; if (!T || !T.hasAttribute || !T.hasAttribute("data-sg")) return;   // the level of one site's recording
+  var v = +T.value, o = T.parentNode.querySelector("output"); if (!ST.sg || typeof ST.sg !== "object") ST.sg = {}; ST.sg[T.getAttribute("data-sg")] = v; if (o) o.textContent = (v > 0 ? "+" : "") + v + " dB"; audioSet(); clearTimeout(CTL.tT); CTL.tT = setTimeout(tell, 200); });
 window.addEventListener("pagehide", function(){ if (AXO.on) try { localStorage.setItem("dcscope-snd", ""); } catch(e){} });
 document.addEventListener("keydown", function(ev){ if ((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-wax")){ ev.preventDefault(); pickSpoke(ev.target.getAttribute("data-wax")); } });
 document.addEventListener("keydown", function(ev){ if ((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.classList && ev.target.classList.contains("pt") && ev.target.hasAttribute("data-stm")){ ev.preventDefault(); SEL.id = ev.target.getAttribute("data-stm"); SEL.ax = null; wordsFill(); } });
@@ -4267,7 +4334,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261214-213010";
+var BUILD = "20261216-185640";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
