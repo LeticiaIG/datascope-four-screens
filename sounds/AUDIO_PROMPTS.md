@@ -108,6 +108,14 @@ Applied as: every recording is fetched and decoded when Sound is first turned on
 `audio.json`), so that no site has to wait the first time "You" goes there. Until all are in, the
 line under the table's bar counts them ("loading 3 of 6").
 
+## Prompt 7 · 16 December 2026 · the outputs of the room
+
+> our sound system has 4 channel outputs, so the first two channels are the selected locations and 3 and 4 are the subwofer, so the browrser is putting the channel 3 on the 1, 2
+
+Applied as: the files keep their order (ch 1–2 subwoofers, ch 3–4 main speakers and sites); on the way
+out the pairs are crossed, so that the room's outputs 1–2 (main speakers) play the files' channels
+3–4 and outputs 3–4 (subwoofers) play channels 1–2. Set by `output.route` in `audio.json`.
+
 ---
 
 ## How the prompts were applied

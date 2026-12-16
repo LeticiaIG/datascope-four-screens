@@ -4,8 +4,10 @@
 
   "output": {
     "channels": 4,
-    "ch_1_2": "subwoofers",
-    "ch_3_4": "main speakers",
+    "in_the_files": "ch 1-2 subwoofers, ch 3-4 main speakers and sites",
+    "in_the_room": "outputs 1-2 main speakers, outputs 3-4 subwoofers",
+    "route": [3, 4, 1, 2],
+    "route_means": "output 1 plays file channel 3, output 2 plays 4, output 3 plays 1, output 4 plays 2",
     "stereo_fallback": "left = (ch 1 + ch 3) / 2, right = (ch 2 + ch 4) / 2"
   },
 

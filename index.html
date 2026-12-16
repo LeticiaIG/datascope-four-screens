@@ -3700,7 +3700,9 @@ function sndPlay(file, node, key){   // one recording: fetched and decoded the f
 function sndGraph(){
   var a = AXO.audio, c = SND.cfg; if (!a || !c || a.mix || !c.datacenter) return; var ctx = a.ctx, d = ctx.destination, four = false, lpc = c.datacenter.lowpass || {};
   try { if (d.maxChannelCount >= 4){ d.channelCount = 4; d.channelCountMode = "explicit"; d.channelInterpretation = "discrete"; four = true; } } catch(e){ four = false; }   // four outputs, each its own; with only two, the browser folds the four into them
-  var master = ctx.createGain(); master.channelCount = 4; master.channelCountMode = "explicit"; master.channelInterpretation = "discrete"; master.gain.value = 0; master.connect(d);
+  var master = ctx.createGain(); master.channelCount = 4; master.channelCountMode = "explicit"; master.channelInterpretation = "discrete"; master.gain.value = 0;
+  var route = c.output && Array.isArray(c.output.route) && c.output.route.length === 4 ? c.output.route : [1, 2, 3, 4];   // which channel of the recordings leaves by each output of the room, in the order of the outputs
+  if (four && route.join() !== "1,2,3,4"){ var rs = ctx.createChannelSplitter(4), rm = ctx.createChannelMerger(4); master.connect(rs); route.forEach(function(src, out){ if (src >= 1 && src <= 4) rs.connect(rm, src - 1, out); }); rm.connect(d); } else master.connect(d);   // with two outputs the four are folded as before
   var tog = ctx.createGain(), law = ctx.createGain(), sp = ctx.createChannelSplitter(4), subIn = ctx.createChannelMerger(2), mainIn = ctx.createChannelMerger(2), lp = ctx.createBiquadFilter(), subOut = ctx.createChannelSplitter(2), mainOut = ctx.createChannelSplitter(2), mix = ctx.createChannelMerger(4);
   law.gain.value = 0; lp.type = "lowpass"; lp.Q.value = 20 * Math.log10(lpc.q || .707); lp.frequency.value = lpc.near_hz || 6000;   // the browser takes the Q of a low-pass in decibels: 0.707 is -3 dB, the flat second-order filter
   tog.connect(law); law.connect(sp); sp.connect(subIn, 0, 0); sp.connect(subIn, 1, 1); sp.connect(mainIn, 2, 0); sp.connect(mainIn, 3, 1);
@@ -3718,7 +3720,7 @@ function sndSet(live, g, D, now){   // called with every change: where You stand
   sites.forEach(function(x){ var n = m.site[x.id]; if (!n && live && (act === x || st.preload !== false)){ n = m.site[x.id] = a.ctx.createGain(); n.gain.value = 0; n.connect(m.master); sndPlay(x.file, n, x.id); }
     if (n) n.gain.setTargetAtTime(live && act === x && SND.rec[x.id] && SND.rec[x.id].ok ? Math.pow(10, sndDb(x.id) / 20) : 0, now, (st.crossfade_s || 1.2) / 3.4); });
   SND.now = {live:live, d:+d.toFixed(3), cutoff_hz:Math.round(cut), level:+lvl.toFixed(3), datacenter:on, datacenter_ready:ready, site:act ? act.id : null, site_db:act ? sndDb(act.id) : null, site_ready:!!(act && SND.rec[act.id] && SND.rec[act.id].ok), outputs:m.four ? 4 : 2, far_m:Math.round(far), from_plant_m:isFinite(D) ? Math.round(D) : null};
-  SND.txt = !live ? "" : (on ? "Data center" + (ready ? "" : " (loading)") + " · low-pass " + Math.round(cut).toLocaleString("en-US") + " Hz" : "Data center off") + " · " + (act ? act.label + (SND.now.site_ready ? "" : " (loading)") + (sndDb(act.id) ? " " + (sndDb(act.id) > 0 ? "+" : "") + sndDb(act.id) + " dB" : "") : "no site here") + " · " + (m.four ? "4 outputs" : "2 outputs, the four folded") + (function(){ var keys = ["dc"].concat(sites.map(function(x){ return x.id; })), okn = keys.filter(function(k){ return SND.rec[k] && SND.rec[k].ok; }).length, badn = keys.filter(function(k){ return SND.rec[k] && SND.rec[k].bad; }).length; return badn ? " · " + badn + " recording" + (badn > 1 ? "s" : "") + " could not be loaded" : okn < keys.length && st.preload !== false ? " · loading " + okn + " of " + keys.length : ""; })();
+  SND.txt = !live ? "" : (on ? "Data center" + (ready ? "" : " (loading)") + " · low-pass " + Math.round(cut).toLocaleString("en-US") + " Hz" : "Data center off") + " · " + (act ? act.label + (SND.now.site_ready ? "" : " (loading)") + (sndDb(act.id) ? " " + (sndDb(act.id) > 0 ? "+" : "") + sndDb(act.id) + " dB" : "") : "no site here") + " · " + (m.four ? "4 outputs" + (c.output && Array.isArray(c.output.route) ? " (ch " + c.output.route.join(" ") + ")" : "") : "2 outputs, the four folded") + (function(){ var keys = ["dc"].concat(sites.map(function(x){ return x.id; })), okn = keys.filter(function(k){ return SND.rec[k] && SND.rec[k].ok; }).length, badn = keys.filter(function(k){ return SND.rec[k] && SND.rec[k].bad; }).length; return badn ? " · " + badn + " recording" + (badn > 1 ? "s" : "") + " could not be loaded" : okn < keys.length && st.preload !== false ? " · loading " + okn + " of " + keys.length : ""; })();
   var el = $("sndnow"); if (el && el.textContent !== SND.txt) el.textContent = SND.txt;
   return ready;
 }
@@ -4334,7 +4336,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261216-190050";
+var BUILD = "20261216-191246";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
