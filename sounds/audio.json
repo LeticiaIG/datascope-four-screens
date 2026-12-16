@@ -28,9 +28,10 @@
       "far_hz": 320,
       "formula": "near_hz * (far_hz / near_hz) ^ d",
       "near_m": 60,
-      "far_m": "the farthest site below, measured from the data center where it stands",
+      "far_m": 900,
       "stages": 2,
-      "stages_means": "two second-order filters in a row: 24 dB per octave"
+      "stages_means": "two second-order filters in a row: 24 dB per octave",
+      "far_m_means": "the reach of the data center: at this distance from the plant d is 1 (lowest cutoff, lowest level). It was the farthest site, about 2000 m. Smaller = the plant fades sooner."
     },
     "level_by": "distance",
     "level_by_choices": "\"distance\": the two curves below, the plant always heard. \"model\": the page's table SNDT (dBA where You stands), silent under 30 dBA.",

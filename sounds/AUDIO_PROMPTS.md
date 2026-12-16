@@ -145,6 +145,14 @@ Applied as: under the table's bar there is a drop-down with the six recordings (
 Costco, retirement, residential, road) and one slider, −24 to +6 dB, for the one chosen. The values
 are kept in the browser of that computer (with the rest of the page's state) and come back on reload.
 
+## Prompt 11 · 16 December 2026 · a smaller reach for the data center
+
+> for the db of the data-center radious can you decrease it, so the cotsco and the retirment center is not that high, lower the db raidus
+
+Applied as: the distance at which the data center is at its lowest (d = 1) is now 900 m from the
+plant instead of the farthest site (about 2000 m). Set by `datacenter.lowpass.far_m` in `audio.json`.
+At Costco (about 725 m) and The Langford (about 745 m) d goes from about 0.35 to about 0.8.
+
 ---
 
 ## How the prompts were applied
