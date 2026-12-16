@@ -1,21 +1,23 @@
 {
   "about": "Sound for the four screens. The page reads this file when it starts. The instructions these numbers come from are in AUDIO_PROMPTS.md, word for word.",
   "files": "45 s, 44.1 kHz, 4 channels, looping. Stored as FLAC: the same samples as the WAV files, bit for bit.",
-
   "output": {
     "channels": 4,
     "in_the_files": "ch 1-2 subwoofers, ch 3-4 main speakers and sites",
     "in_the_room": "outputs 1-2 main speakers, outputs 3-4 subwoofers",
-    "route": [3, 4, 1, 2],
+    "route": [
+      3,
+      4,
+      1,
+      2
+    ],
     "route_means": "output 1 plays file channel 3, output 2 plays 4, output 3 plays 1, output 4 plays 2",
     "stereo_fallback": "left = (ch 1 + ch 3) / 2, right = (ch 2 + ch 4) / 2"
   },
-
   "ramp_s": 0.9,
-
   "datacenter": {
     "file": "datacenter_loop_45s_4ch_v3.flac",
-    "level": "the page's own table SNDT: dBA where You stands -> loudness. Not set here.",
+    "level": "see level_by",
     "max_gain": 1.15,
     "toggle_fade_s": 0.5,
     "lowpass": {
@@ -27,25 +29,68 @@
       "formula": "near_hz * (far_hz / near_hz) ^ d",
       "near_m": 60,
       "far_m": "the farthest site below, measured from the data center where it stands"
+    },
+    "level_by": "distance",
+    "level_by_choices": "\"distance\": the two curves below, the plant always heard. \"model\": the page's table SNDT (dBA where You stands), silent under 30 dBA.",
+    "bus_db_at_far": {
+      "main": -26,
+      "sub": -12
     }
   },
-
   "sites": {
     "crossfade_s": 1.2,
     "radius_m": 250,
     "preload": true,
-    "gain_db": { "min": -24, "max": 6, "step": 1, "default": 0 },
+    "gain_db": {
+      "min": -24,
+      "max": 6,
+      "step": 1,
+      "default": 0
+    },
     "tx": [
-      { "id": "school", "label": "School", "name": "Pebble Creek Elementary School", "lat": 30.5582426, "lng": -96.2492936, "file": "school_45s_4ch.flac" },
-      { "id": "costco", "label": "Costco", "name": "Costco", "lat": 30.5670472, "lng": -96.2633507, "file": "shopping_45s_4ch.flac" },
-      { "id": "retirement", "label": "Retirement", "name": "The Langford", "lat": 30.5717751, "lng": -96.2689578, "file": "retirement_45s_4ch.flac" },
-      { "id": "residential", "label": "Residential", "name": "Spring Meadows", "lat": 30.5671176, "lng": -96.2528618, "file": "residential_45s_4ch.flac", "new_on_map": true, "source": "Google Places: Spring Meadows, College Station, TX 77845 (neighborhood)" },
-      { "id": "road", "label": "Road", "name": "Midtown Dr & Corporate Pkwy", "lat": 30.5707219, "lng": -96.2647921, "file": "road_45s_4ch.flac", "optional": true }
+      {
+        "id": "school",
+        "label": "School",
+        "name": "Pebble Creek Elementary School",
+        "lat": 30.5582426,
+        "lng": -96.2492936,
+        "file": "school_45s_4ch.flac"
+      },
+      {
+        "id": "costco",
+        "label": "Costco",
+        "name": "Costco",
+        "lat": 30.5670472,
+        "lng": -96.2633507,
+        "file": "shopping_45s_4ch.flac"
+      },
+      {
+        "id": "retirement",
+        "label": "Retirement",
+        "name": "The Langford",
+        "lat": 30.5717751,
+        "lng": -96.2689578,
+        "file": "retirement_45s_4ch.flac"
+      },
+      {
+        "id": "residential",
+        "label": "Residential",
+        "name": "Spring Meadows",
+        "lat": 30.5671176,
+        "lng": -96.2528618,
+        "file": "residential_45s_4ch.flac",
+        "new_on_map": true,
+        "source": "Google Places: Spring Meadows, College Station, TX 77845 (neighborhood)"
+      },
+      {
+        "id": "road",
+        "label": "Road",
+        "name": "Midtown Dr & Corporate Pkwy",
+        "lat": 30.5707219,
+        "lng": -96.2647921,
+        "file": "road_45s_4ch.flac",
+        "optional": true
+      }
     ]
-  },
-
-  "not_applied": {
-    "why": "Asked for in prompt 3; prompt 5, which came later, says to keep the existing dB mapping instead.",
-    "bus_gain_by_distance": { "main_db_at_far": -26, "sub_db_at_far": -12 }
   }
 }

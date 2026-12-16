@@ -116,6 +116,17 @@ Applied as: the files keep their order (ch 1–2 subwoofers, ch 3–4 main speak
 out the pairs are crossed, so that the room's outputs 1–2 (main speakers) play the files' channels
 3–4 and outputs 3–4 (subwoofers) play channels 1–2. Set by `output.route` in `audio.json`.
 
+## Prompt 8 · 16 December 2026 · nothing on the subwoofers
+
+> No esta sacado el sonido por el canal 3 y 4
+
+Applied as: the subwoofers carry only the data center, and with the page's dBA table the data center
+was at a few hundredths of full level where "You" stood, or silent. The level of the data center is
+now set by distance, with the two curves of prompt 3 (main speakers 0 to −26 dB, subwoofers 0 to
+−12 dB), so it is always heard. This replaces what is said below about those curves not being
+applied. `datacenter.level_by` in `audio.json` switches between "distance" and "model".
+With "distance" the design and the cooling no longer change how loud the plant is.
+
 ---
 
 ## How the prompts were applied

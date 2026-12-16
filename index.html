@@ -3706,15 +3706,16 @@ function sndGraph(){
   var tog = ctx.createGain(), law = ctx.createGain(), sp = ctx.createChannelSplitter(4), subIn = ctx.createChannelMerger(2), mainIn = ctx.createChannelMerger(2), lp = ctx.createBiquadFilter(), subOut = ctx.createChannelSplitter(2), mainOut = ctx.createChannelSplitter(2), mix = ctx.createChannelMerger(4);
   law.gain.value = 0; lp.type = "lowpass"; lp.Q.value = 20 * Math.log10(lpc.q || .707); lp.frequency.value = lpc.near_hz || 6000;   // the browser takes the Q of a low-pass in decibels: 0.707 is -3 dB, the flat second-order filter
   tog.connect(law); law.connect(sp); sp.connect(subIn, 0, 0); sp.connect(subIn, 1, 1); sp.connect(mainIn, 2, 0); sp.connect(mainIn, 3, 1);
-  subIn.connect(subOut); mainIn.connect(lp); lp.connect(mainOut); subOut.connect(mix, 0, 0); subOut.connect(mix, 1, 1); mainOut.connect(mix, 0, 2); mainOut.connect(mix, 1, 3); mix.connect(master);
-  a.mix = {master:master, tog:tog, law:law, lp:lp, four:four, site:{}, dcOn:null};
+  var subG = ctx.createGain(), mainG = ctx.createGain(); subIn.connect(subG); subG.connect(subOut); mainIn.connect(lp); lp.connect(mainG); mainG.connect(mainOut); subOut.connect(mix, 0, 0); subOut.connect(mix, 1, 1); mainOut.connect(mix, 0, 2); mainOut.connect(mix, 1, 3); mix.connect(master);
+  a.mix = {master:master, tog:tog, law:law, lp:lp, subG:subG, mainG:mainG, four:four, site:{}, dcOn:null};
   sndPlay(c.datacenter.file, tog, "dc");
 }
 function sndSet(live, g, D, now){   // called with every change: where You stands, what is chosen, the switches
   var a = AXO.audio, c = SND.cfg, m; if (!a || !c) return false; if (!a.mix){ if (!live) return false; sndGraph(); } m = a.mix; if (!m) return false;
   var dc = c.datacenter, lpc = dc.lowpass || {}, tau = (c.ramp_s || .9) / 3.6, st = c.sites || {}, sites = sndSites(), f = focusM(), far = 0, act = sndAt(), ready = !!(SND.rec.dc && SND.rec.dc.ok);
   sites.forEach(function(x){ var q = vplXY([x.lat, x.lng]); far = Math.max(far, Math.hypot(q[0] - f[0], q[1] - f[1])); });
-  var near = lpc.near_m || 0, d = far > near ? Math.max(0, Math.min(1, ((isFinite(D) ? D : far) - near) / (far - near))) : 0, cut = (lpc.near_hz || 6000) * Math.pow((lpc.far_hz || 320) / (lpc.near_hz || 6000), d), on = ST.sdc !== false, lvl = Math.min(dc.max_gain || 1, g);
+  var near = lpc.near_m || 0, d = far > near ? Math.max(0, Math.min(1, ((isFinite(D) ? D : far) - near) / (far - near))) : 0, cut = (lpc.near_hz || 6000) * Math.pow((lpc.far_hz || 320) / (lpc.near_hz || 6000), d), on = ST.sdc !== false, byD = dc.level_by === "distance", bd = dc.bus_db_at_far || {}, lvl = byD ? 1 : Math.min(dc.max_gain || 1, g);   // by distance: the plant is always heard, the main speakers falling faster than the subwoofers; otherwise the model's dBA through the table
+  m.subG.gain.setTargetAtTime(byD ? Math.pow(10, (bd.sub != null ? bd.sub : -12) * d / 20) : 1, now, tau); m.mainG.gain.setTargetAtTime(byD ? Math.pow(10, (bd.main != null ? bd.main : -26) * d / 20) : 1, now, tau);
   m.master.gain.setTargetAtTime(live ? 1 : 0, now, .08); m.law.gain.setTargetAtTime(live ? lvl : 0, now, tau); m.lp.frequency.setTargetAtTime(cut, now, tau);
   if (m.dcOn !== on){ var tg = m.tog.gain, t1 = now + (m.dcOn === null ? 0 : dc.toggle_fade_s || .5); try { tg.cancelScheduledValues(now); tg.setValueAtTime(tg.value, now); tg.linearRampToValueAtTime(on ? 1 : 0, t1); } catch(err){ tg.value = on ? 1 : 0; } m.dcOn = on; }   // the loop goes on underneath
   sites.forEach(function(x){ var n = m.site[x.id]; if (!n && live && (act === x || st.preload !== false)){ n = m.site[x.id] = a.ctx.createGain(); n.gain.value = 0; n.connect(m.master); sndPlay(x.file, n, x.id); }
@@ -4336,7 +4337,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261216-191246";
+var BUILD = "20261216-191733";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
