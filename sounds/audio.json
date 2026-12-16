@@ -22,13 +22,15 @@
     "toggle_fade_s": 0.5,
     "lowpass": {
       "bus": "main (ch 3 and 4) only",
-      "order": 2,
+      "order": 4,
       "q": 0.707,
       "near_hz": 6000,
       "far_hz": 320,
       "formula": "near_hz * (far_hz / near_hz) ^ d",
       "near_m": 60,
-      "far_m": "the farthest site below, measured from the data center where it stands"
+      "far_m": "the farthest site below, measured from the data center where it stands",
+      "stages": 2,
+      "stages_means": "two second-order filters in a row: 24 dB per octave"
     },
     "level_by": "distance",
     "level_by_choices": "\"distance\": the two curves below, the plant always heard. \"model\": the page's table SNDT (dBA where You stands), silent under 30 dBA.",

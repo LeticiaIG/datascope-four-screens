@@ -127,6 +127,16 @@ now set by distance, with the two curves of prompt 3 (main speakers 0 to −26 d
 applied. `datacenter.level_by` in `audio.json` switches between "distance" and "model".
 With "distance" the design and the cooling no longer change how loud the plant is.
 
+## Prompt 9 · 16 December 2026 · four outputs, a stronger filter, no generated sound
+
+> the audio settings i have 4 outputs, and the audio interface as well, but the broweser is not accepting the 4 channels, the locations should be 1,2 audios increase the low pass filter because we can still liscen to the data center on the background even when its not playing, check that the channel 3 and 4 are playing because the data center has 4 channels, also dont play the previous audio of the data center only the new changes tha tinclude on the file and the filter pass
+
+Applied as: (1) every output the interface offers is opened and each channel is sent to its own
+output by hand, instead of asking the browser for four; (2) a "Test 1, 2, 3, 4" button behind the
+table's arrow plays a tone on each output in turn (440 Hz on 1 and 2, 70 Hz on 3 and 4); (3) the
+low-pass is now two filters in a row, 24 dB per octave (`datacenter.lowpass.stages`), same cutoffs;
+(4) the sound the browser used to generate is no longer played at all where there are recordings.
+
 ---
 
 ## How the prompts were applied
