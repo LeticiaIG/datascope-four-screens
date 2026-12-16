@@ -100,6 +100,14 @@ This file is that file.
 >    - Use the existing distance (normalized to d from 0.0 = closest to 1.0 = farthest) to also drive a 2nd-order low-pass filter (Q = 0.707) on the Data Center *Main bus (Ch 3 & 4) only*, with cutoff 6000 * Math.pow(320 / 6000, d) Hz (6000 Hz up close -> 320 Hz far away), so rushing white noise rolls off with distance while the low-end thrum on Ch 1 & 2 carries farther.
 >    - Ramp all gain and filter changes smoothly over 0.8–1.0 seconds to prevent clicks or pops.
 
+## Prompt 6 · 16 December 2026 · preloading
+
+> Esta  ya subido para precrgarlo y que fincione?
+
+Applied as: every recording is fetched and decoded when Sound is first turned on (`sites.preload` in
+`audio.json`), so that no site has to wait the first time "You" goes there. Until all are in, the
+line under the table's bar counts them ("loading 3 of 6").
+
 ---
 
 ## How the prompts were applied

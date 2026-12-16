@@ -31,6 +31,7 @@
   "sites": {
     "crossfade_s": 1.2,
     "radius_m": 250,
+    "preload": true,
     "gain_db": { "min": -24, "max": 6, "step": 1, "default": 0 },
     "tx": [
       { "id": "school", "label": "School", "name": "Pebble Creek Elementary School", "lat": 30.5582426, "lng": -96.2492936, "file": "school_45s_4ch.flac" },
