@@ -1791,7 +1791,7 @@ function geoSite(){
   if (s.context) contextShapes().forEach(function(c){ L.polygon(c[1].map(function(poly){ return [poly.map(function(q){ return ll(q[0], q[1]); })]; }), {pane:"context", color:c[0], weight:1, opacity:.74, fillColor:c[0], fillOpacity:.24, interactive:false}).addTo(g); });
   if (s.river){ L.polyline(s.river, {pane:"context", color:"#497e94", weight:5, opacity:.5, interactive:false}).addTo(g); glab(s.river[9], s.riverLabel, "w").addTo(g); }
   if (s.boundary){ L.polygon(s.boundary, {color:"#1c2a28", weight:2.2, dashArray:"9 7", fill:false, interactive:false}).addTo(g); glab(s.boundary[1], s.boundaryLabel, "", "left").addTo(g); }
-  if (s.acres){ var c = acresCircle(s).addTo(g), r = c.getRadius(); glab([s.center[0] + r / MY, s.center[1]], s.areaLabel, "", "top").addTo(g); }
+  if (s.acres && !s.open){ var c = acresCircle(s).addTo(g), r = c.getRadius(); glab([s.center[0] + r / MY, s.center[1]], s.areaLabel, "", "top").addTo(g); }
   s.places.forEach(function(q){ L.circleMarker([q[1], q[2]], {radius:5, color:"#fbfdfc", weight:2, fillColor:"#3b7a66", fillOpacity:1, interactive:false}).addTo(g); glab([q[1], q[2]], q[0], "", "right").addTo(g); });
   loadEnv(g, s.bbox, function(){ return GEO.layer === g; }); homeView(map, s.zoom);
 }
@@ -1805,7 +1805,7 @@ function satDraw(stage){
   else stage.insertBefore(SAT.el, stage.firstChild);
   SAT.map.invalidateSize(false); if (SAT.site !== ST.site){ SAT.site = ST.site; homeView(SAT.map, 16); } panSync(SAT.map);
   var g = SAT.live, cs = bldg(ST.px, ST.pz, ST.rot); g.clearLayers();
-  if (s.acres) acresCircle(s).setStyle({color:"#fbfdfc"}).addTo(g);
+  if (s.acres && !s.open) acresCircle(s).setStyle({color:"#fbfdfc"}).addTo(g);
   if (s.boundary) L.polygon(s.boundary, {color:"#fbfdfc", weight:2.2, dashArray:"9 7", fill:false, interactive:false}).addTo(g);
   L.polygon(cs, {color:"#1c2a28", weight:2.6, fillColor:"#fbfdfc", fillOpacity:.75, interactive:false}).addTo(g);
   glab([Math.max(cs[0][0], cs[1][0]), (cs[0][1] + cs[1][1]) / 2], "Data center", "dk", "top").addTo(g);
@@ -4351,7 +4351,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261216-193226";
+var BUILD = "20261216-193326";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
