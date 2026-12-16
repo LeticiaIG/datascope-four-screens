@@ -301,10 +301,12 @@ a.lab{text-decoration:none}
 .vc.empty{background:#fcfbf566;border:.11em dashed #33284f99;border-left:.4em solid #33284f99;color:#33284fcc;box-shadow:none}
 .vlay .vc.at{position:absolute;width:15em;margin:0;transform:translateY(-100%);pointer-events:auto;cursor:pointer;font-weight:500;line-height:1.3;padding:.7em .8em .6em}
 .vlay .vc.at.sel{box-shadow:0 0 0 .2em #33284f,0 .8em 2.2em #1c2a2855}
-.vth .vst{fill:none;stroke:#33284f;stroke-opacity:.6} .vth .vpin{pointer-events:all;cursor:pointer;stroke-width:1.3px;fill-opacity:.95} .vth .vpin.sel{stroke:#221f33 !important;stroke-width:2.4px}
+.vth .vst{fill:none;stroke:#fff;stroke-width:2px;stroke-opacity:.95;filter:drop-shadow(0 0 2px #1c2a2899)}
+.vlay .vc.at.row{transform:none} .vrn{position:absolute;left:2.2rem;width:16%;line-height:1.08;letter-spacing:-.01em;color:#33284f;text-shadow:0 0 .5em #ffffffd9} .vrn small{display:block;margin-top:.3em;font-size:.36em;font-weight:500;opacity:.8} .vrn.none{font-weight:500;opacity:.75}
+.stage.lnight .vrn{color:#f1ecff;text-shadow:0 0 .5em #0a142ccc} .vth .vpin{pointer-events:all;cursor:pointer;stroke-width:1.3px;fill-opacity:.95} .vth .vpin.sel{stroke:#221f33 !important;stroke-width:2.4px}
 .vkey{position:absolute;left:2.2rem;top:8.4rem;margin:0;font-size:.84rem;line-height:1.5;font-weight:500;color:#33284f;text-shadow:0 0 .6em #fff,0 0 .25em #fff}
 .vkey i{display:inline-block;width:.72em;height:.72em;border-radius:50%;margin:0 .35em 0 0;background:#33284f} .vkey i.o{margin-left:.9em;background:#fff;box-shadow:inset 0 0 0 .15em #33284f}
-.stage.lnight .vkey{color:#f1ecff;text-shadow:0 0 .5em #0a142ccc} .stage.lnight .vth .vst{stroke:#f1ecff}
+.stage.lnight .vkey{color:#f1ecff;text-shadow:0 0 .5em #0a142ccc}
 .tvp{cursor:pointer} .sndp{cursor:pointer}
 .vth{position:absolute;inset:0;width:100%;height:100%;overflow:visible} .vth path{fill:none;stroke:#33284f;stroke-opacity:.55} .vth ellipse{fill:#33284f;fill-opacity:.6}
 .stage.lnight .vbn{color:#f1ecff;text-shadow:0 0 .5em #0a142ccc} .stage.lnight .vbn small{color:#d9d3ee;text-shadow:none} .stage.lnight .vth path{stroke:#f1ecff} .stage.lnight .vth ellipse{fill:#f1ecff}
@@ -2220,7 +2222,7 @@ window.addEventListener("resize", function(){ if (VO.selV) voThread(); });
 document.addEventListener("click", function(ev){ var T = ev.target; if (!T || !T.closest) return; var b = T.closest("[data-vo]");
   if (b){ ST.vo = b.getAttribute("data-vo") === "1"; if (ST.vo) ST.vv = true; tell(); voLand(); ctlDraw(); return; }   // the title on the left wall opens the voices to explore; "The place" puts them away again
   if ((b = T.closest("[data-vk]"))){ vplGo(b.getAttribute("data-vk")); return; }   // a voice touched on the wall
-  if ((b = T.closest("[data-vv]"))){ ST.vv = b.getAttribute("data-vv") === "on"; if (!ST.vv) ST.vo = false; tell(); voLand(); ctlDraw(); return; }   // the table switches the local voices on and off on the left wall
+  if ((b = T.closest("[data-vv]"))){ ST.vv = b.getAttribute("data-vv") === "on"; if (!ST.vv){ ST.vo = false; ST.vs = null; } tell(); voLand(); ctlDraw(); if (GEO.map && GEO.live) geoDraw(); return; }   // the table switches the local voices on and off: on the left wall and, as pins, on its own map
   b = T.closest("[data-vl]");
   if (b){ VF.left = b.getAttribute("data-vl") === "1"; var st = b.closest('.stage[data-view="voices"]'); if (st) st.classList.toggle("vclosed", !VF.left); return; }
   if ((b = T.closest("[data-vr]"))){ VF.right = b.getAttribute("data-vr") === "1"; var sr = b.closest('.stage[data-view="voices"]'); if (sr) sr.classList.toggle("vrclosed", !VF.right); voThread(); return; }   // and so can the list of voices on the right   // the panel on the left can be put away, to see the map whole
@@ -3973,12 +3975,19 @@ function vlayHTML(){
     if (Math.abs(off) > 62 || d < 6) return; try { pt = map.project([o.ll[1], o.ll[0]]); } catch(err){ return; }
     if (!(pt.x > 4 && pt.x < W - 4 && pt.y > hz + 4 && pt.y < Hh - 4)) return; o.x = pt.x; o.y = pt.y; o.d = d; o.s = Math.max(.56, Math.min(1.08, .5 + 300 / (d + 150))); items.push(o); });
   items.sort(function(a, b){ return (b.k === ST.vs) - (a.k === ST.vs) || ord[a.kind] - ord[b.kind] || a.d - b.d; });
-  items.forEach(function(o){ var col = STANCE[o.v.s] ? STANCE[o.v.s][1] : "#33284f", on = o.k === ST.vs, fs = rem * .92 * o.s * (on ? 1.14 : 1), w = fs * 15, lines = Math.ceil(o.v.t.length / 31), h = fs * (lines * 1.3 + 2.9), x0 = Math.max(6, Math.min(W - w - 6, o.x - w / 2)), lvl, top = 0, fit = false, r = rem * .34 * o.s;
-    if (n < 7 || on) for (lvl = 0; lvl < 4 && !fit; lvl++){ top = o.y - fs * 2.4 - lvl * (h * .55 + rem * 2.2) - h; if (top < rem * 4.6) break;
-      fit = !rects.some(function(q){ return x0 < q[0] + q[2] + 8 && x0 + w + 8 > q[0] && top < q[1] + q[3] + 8 && top + h + 8 > q[1]; }); }
-    if (fit){ n++; rects.push([x0, top, w, h]); svg += '<path class="vst" d="M' + o.x.toFixed(1) + ' ' + o.y.toFixed(1) + 'L' + Math.max(x0 + fs, Math.min(x0 + w - fs, o.x)).toFixed(1) + ' ' + (top + h).toFixed(1) + '" style="stroke-width:' + (fs / 10).toFixed(2) + 'px"/>';
-      cards += '<div class="vc at' + (on ? " sel" : "") + '" data-vk="' + o.k + '" style="left:' + x0.toFixed(1) + 'px;top:' + (top + h).toFixed(1) + 'px;font-size:' + fs.toFixed(2) + 'px;z-index:' + (on ? 900 : Math.max(1, 800 - Math.round(o.d / 4))) + ';--c:' + col + '">' + esc(o.v.t) + '<small>' + (o.v.syn ? "synthetic · " + esc(netName(o.v.net)) : o.v.src ? esc(o.v.src) : "Session · this room") + '</small></div>'; }
-    svg += '<ellipse class="vpin' + (on ? " sel" : "") + '" data-vk="' + o.k + '" cx="' + o.x.toFixed(1) + '" cy="' + o.y.toFixed(1) + '" rx="' + (r * (on ? 1.7 : 1.15)).toFixed(1) + '" ry="' + (r * (on ? .95 : .62)).toFixed(1) + '" style="' + (o.kind === "social" ? "fill:#fff;stroke:" + col : "fill:" + col + ";stroke:#fff") + '"/>'; });
+  // Three rows, one for each kind of voice, the kind in front lowest and largest. Only voices whose place is in this view get a card, each as near
+  // as its row allows to the point it comes from, with a white line from the card to that point: when the view moves, the cards change with it.
+  var rowY = [.64, .44, .25], rowS = [1.02, .9, .8], rowN = {session:"In this room", social:"Social media and web", press:"Reported in the press"}, rowSub = {session:"sessions", social:"synthetic sample", press:"published sources"}, names = "", left = W * .2;
+  ["session", "social", "press"].forEach(function(kind){ var ri = ord[kind], fs0 = rem * .95 * rowS[ri], top = Hh * rowY[ri], placed = [], got = 0;
+    names += '<div class="vrn" style="top:' + top.toFixed(1) + 'px;font-size:' + (fs0 * 1.75).toFixed(2) + 'px">' + rowN[kind] + '<small>' + rowSub[kind] + '</small></div>';
+    items.filter(function(o){ return o.kind === kind; }).forEach(function(o){ var col = STANCE[o.v.s] ? STANCE[o.v.s][1] : "#33284f", on = o.k === ST.vs, fs = fs0 * (on ? 1.1 : 1), w = fs * 15, lines = Math.ceil(o.v.t.length / 31), h = fs * (lines * 1.3 + 2.9), x0 = Math.max(left, Math.min(W - w - 8, o.x - w / 2)), r = rem * .34 * o.s, fit = false, tries = [0, w * .55, -w * .55, w * 1.1, -w * 1.1], i, x1;
+      for (i = 0; i < tries.length && !fit && got < 4; i++){ x1 = Math.max(left, Math.min(W - w - 8, x0 + tries[i])); fit = !placed.some(function(q){ return x1 < q[0] + q[1] + 10 && x1 + w + 10 > q[0]; }); }
+      if (fit){ got++; placed.push([x1, w]); var cx = Math.max(x1 + fs, Math.min(x1 + w - fs, o.x)), cy = o.y < top ? top : top + h;   // the line leaves the edge of the card that faces the point
+        svg += '<path class="vst" d="M' + o.x.toFixed(1) + ' ' + o.y.toFixed(1) + 'L' + cx.toFixed(1) + ' ' + cy.toFixed(1) + '"/>';
+        cards += '<div class="vc at row' + (on ? " sel" : "") + '" data-vk="' + o.k + '" style="left:' + x1.toFixed(1) + 'px;top:' + top.toFixed(1) + 'px;font-size:' + fs.toFixed(2) + 'px;z-index:' + (on ? 900 : 700 - ri * 100) + ';--c:' + col + '">' + esc(o.v.t) + '<small>' + (o.v.syn ? "synthetic · " + esc(netName(o.v.net)) : o.v.src ? esc(o.v.src) : "Session · this room") + '</small></div>'; }
+      svg += '<ellipse class="vpin' + (on ? " sel" : "") + '" data-vk="' + o.k + '" cx="' + o.x.toFixed(1) + '" cy="' + o.y.toFixed(1) + '" rx="' + (r * (on ? 1.7 : 1.15)).toFixed(1) + '" ry="' + (r * (on ? .95 : .62)).toFixed(1) + '" style="' + (o.kind === "social" ? "fill:#fff;stroke:" + col : "fill:" + col + ";stroke:#fff") + '"/>'; });
+    if (!got) names += '<div class="vrn none" style="top:' + (top + fs0 * 3.6).toFixed(1) + 'px;font-size:' + (fs0 * .9).toFixed(2) + 'px">none in this view</div>'; });
+  cards = names + cards;
   return '<svg class="vth" aria-hidden="true">' + svg + '</svg>' + key + cards;
 }
 function vlayDraw(){ var el = $("vlay"); if (!el) return; var h = vlayHTML(); if (el._h === h) return; el._h = h; el.innerHTML = h; }   // left alone while nothing has moved, so a touch on a voice is not lost
@@ -4351,7 +4360,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261216-193326";
+var BUILD = "20261216-225023";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}
