@@ -412,7 +412,8 @@ html body .leaflet-container,html body .maplibregl-map{font-family:var(--font)} 
 .csnd.on{background:var(--ink);color:#fff} .csnd.on b{color:#ffffffc7}
 .chd{margin:.35rem 0 0;padding-top:.5rem;border-top:1px solid var(--line);font-size:.78rem;font-weight:700;color:var(--muted)}
 .cgain{display:inline-flex;align-items:center;gap:.5rem} .cgain input{width:8.5rem;accent-color:#6d55b5} .cgain output{min-width:3.4em;text-align:right;font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}
-.cnote:empty{display:none} .ctest{font:inherit;font-size:.82rem;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;background:var(--sunk);color:var(--ink);cursor:pointer}
+.cnote:empty{display:none}
+.cmix{display:flex;align-items:center;gap:.6rem;background:var(--surface);border-radius:999px;padding:.3rem .8rem .3rem .4rem;box-shadow:0 2px 10px rgba(20,40,34,.14)} .cmix select{font:inherit;font-size:.86rem;font-weight:600;border:0;border-radius:999px;padding:.35rem .6rem;background:var(--sunk);color:var(--ink);cursor:pointer} .ctest{font:inherit;font-size:.82rem;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;background:var(--sunk);color:var(--ink);cursor:pointer}
 .cnote{margin:0;padding:.3rem .8rem;border-radius:999px;background:var(--surface);box-shadow:0 2px 10px rgba(20,40,34,.14);font-size:.8rem;font-weight:500;color:var(--ink)} .cnote i{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#0d0e0f;margin-right:.5em;vertical-align:.08em}
 .ctod{display:inline-flex;align-items:center;gap:.5rem;padding:0 .5rem;font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap}
 .ctod input{width:9rem;margin:0;accent-color:var(--accent,#6d55b5);cursor:pointer}
@@ -2072,6 +2073,9 @@ function ctlHTML(){
       row("Size", sw("data-big", [["ref", "Reference", !ST.big], ["big", "600 MW", ST.big]])) +
       (SND.cfg ? '<div class="chd">Sound mix</div>' + row("Outputs", '<button type="button" class="ctest" data-stest>Test 1, 2, 3, 4</button>') + row("Data center", sw("data-sdc", [["on", "On", ST.sdc !== false], ["off", "Off", ST.sdc === false]])) +
         sndSites().map(function(x){ var v = sndDb(x.id), r = SND.cfg.sites.gain_db || {}; return row(esc(x.label), '<span class="cgain"><input type="range" min="' + (r.min != null ? r.min : -24) + '" max="' + (r.max != null ? r.max : 6) + '" step="' + (r.step || 1) + '" value="' + v + '" data-sg="' + esc(x.id) + '" aria-label="Level of the ' + esc(x.label) + ' recording, in decibels"><output>' + (v > 0 ? "+" : "") + v + ' dB</output></span>', esc(x.name)); }).join("") : '') + '</div>' : '') +
+    (SND.cfg ? (function(){ var list = [{id:"datacenter", label:"Data center"}].concat(sndSites()), cur = list.filter(function(x){ return x.id === CTL.mix; })[0] || list[0], v = sndDb(cur.id), r = SND.cfg.sites.gain_db || {};   // one level for each recording, kept on this computer
+      return '<div class="cmix"><select data-smix aria-label="Recording to set the level of">' + list.map(function(x){ var w = sndDb(x.id); return '<option value="' + esc(x.id) + '"' + (x === cur ? " selected" : "") + '>' + esc(x.label) + (w ? " (" + (w > 0 ? "+" : "") + w + " dB)" : "") + '</option>'; }).join("") + '</select>' +
+        '<span class="cgain"><input type="range" min="' + (r.min != null ? r.min : -24) + '" max="' + (r.max != null ? r.max : 6) + '" step="' + (r.step || 1) + '" value="' + v + '" data-sg="' + esc(cur.id) + '" aria-label="Level of the ' + esc(cur.label) + ' recording, in decibels"><output>' + (v > 0 ? "+" : "") + v + ' dB</output></span></div>'; })() : '') +
     (AXO.on && SND.cfg ? '<p class="cnote" id="sndnow">' + esc(SND.txt || "") + '</p>' : '') +
     (ST.ag ? '<p class="cnote"><i></i>' + (AXO.err ? esc(AXO.err) : AXO.per && AXO.agents.length ? 'One black dot stands for ' + AXO.per + ' resident' + (AXO.per > 1 ? 's' : '') + ' · 2020 Census, by block' : 'Loading the census blocks…') + '</p>' : '') + '</div>';
 }
@@ -3715,7 +3719,7 @@ function sndSet(live, g, D, now){   // called with every change: where You stand
   var a = AXO.audio, c = SND.cfg, m; if (!a || !c) return false; if (!a.mix){ if (!live) return false; sndGraph(); } m = a.mix; if (!m) return false;
   var dc = c.datacenter, lpc = dc.lowpass || {}, tau = (c.ramp_s || .9) / 3.6, st = c.sites || {}, sites = sndSites(), f = focusM(), far = 0, act = sndAt(), ready = !!(SND.rec.dc && SND.rec.dc.ok);
   sites.forEach(function(x){ var q = vplXY([x.lat, x.lng]); far = Math.max(far, Math.hypot(q[0] - f[0], q[1] - f[1])); });
-  var near = lpc.near_m || 0, d = far > near ? Math.max(0, Math.min(1, ((isFinite(D) ? D : far) - near) / (far - near))) : 0, cut = (lpc.near_hz || 6000) * Math.pow((lpc.far_hz || 320) / (lpc.near_hz || 6000), d), on = ST.sdc !== false, byD = dc.level_by === "distance", bd = dc.bus_db_at_far || {}, lvl = byD ? 1 : Math.min(dc.max_gain || 1, g);   // by distance: the plant is always heard, the main speakers falling faster than the subwoofers; otherwise the model's dBA through the table
+  var near = lpc.near_m || 0, d = far > near ? Math.max(0, Math.min(1, ((isFinite(D) ? D : far) - near) / (far - near))) : 0, cut = (lpc.near_hz || 6000) * Math.pow((lpc.far_hz || 320) / (lpc.near_hz || 6000), d), on = ST.sdc !== false, byD = dc.level_by === "distance", bd = dc.bus_db_at_far || {}, lvl = (byD ? 1 : Math.min(dc.max_gain || 1, g)) * Math.pow(10, sndDb("datacenter") / 20);   // by distance: the plant is always heard, the main speakers falling faster than the subwoofers; otherwise the model's dBA through the table
   m.subG.gain.setTargetAtTime(byD ? Math.pow(10, (bd.sub != null ? bd.sub : -12) * d / 20) : 1, now, tau); m.mainG.gain.setTargetAtTime(byD ? Math.pow(10, (bd.main != null ? bd.main : -26) * d / 20) : 1, now, tau);
   m.master.gain.setTargetAtTime(live ? 1 : 0, now, .08); m.law.gain.setTargetAtTime(live ? lvl : 0, now, tau); m.lp.frequency.setTargetAtTime(cut, now, tau); if (m.lp2) m.lp2.frequency.setTargetAtTime(cut, now, tau);
   if (m.dcOn !== on){ var tg = m.tog.gain, t1 = now + (m.dcOn === null ? 0 : dc.toggle_fade_s || .5); try { tg.cancelScheduledValues(now); tg.setValueAtTime(tg.value, now); tg.linearRampToValueAtTime(on ? 1 : 0, t1); } catch(err){ tg.value = on ? 1 : 0; } m.dcOn = on; }   // the loop goes on underneath
@@ -4200,7 +4204,8 @@ document.addEventListener("submit", function(ev){ if (!ev.target || ev.target.id
 document.addEventListener("input", function(ev){ if (ev.target && ev.target.id === "askq") SEL.text = ev.target.value; });
 document.addEventListener("input", function(ev){ var T = ev.target; if (!T || !T.hasAttribute || !T.hasAttribute("data-todr")) return;   // the slider of the hour: this window follows at once, the others a moment later
   ST.tod = Math.max(0, Math.min(1, +T.value / 100)); todApply(); clearTimeout(CTL.tT); CTL.tT = setTimeout(tell, 160); });
-document.addEventListener("change", function(ev){ var T = ev.target; if (T && T.hasAttribute && (T.hasAttribute("data-todr") || T.hasAttribute("data-sg"))){ clearTimeout(CTL.tT); tell(); } });
+document.addEventListener("change", function(ev){ var T = ev.target; if (T && T.hasAttribute && T.hasAttribute("data-smix")){ CTL.mix = T.value; ctlDraw(); return; }
+  if (T && T.hasAttribute && (T.hasAttribute("data-todr") || T.hasAttribute("data-sg"))){ clearTimeout(CTL.tT); tell(); if (T.hasAttribute("data-sg")) ctlDraw(); } });
 document.addEventListener("input", function(ev){ var T = ev.target; if (!T || !T.hasAttribute || !T.hasAttribute("data-sg")) return;   // the level of one site's recording
   var v = +T.value, o = T.parentNode.querySelector("output"); if (!ST.sg || typeof ST.sg !== "object") ST.sg = {}; ST.sg[T.getAttribute("data-sg")] = v; if (o) o.textContent = (v > 0 ? "+" : "") + v + " dB"; audioSet(); clearTimeout(CTL.tT); CTL.tT = setTimeout(tell, 200); });
 window.addEventListener("pagehide", function(){ if (AXO.on) try { localStorage.setItem("dcscope-snd", ""); } catch(e){} });
@@ -4344,7 +4349,7 @@ function filmCard(){
 route();
 if (FILM) filmCard();
 // A browser can keep an old copy of this page for a while. The page asks which version is published and, when it is not this one, reloads itself once.
-var BUILD = "20261216-192159";
+var BUILD = "20261216-192644";
 try { fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(v){ v = (v || "").trim();
   if (v && v !== BUILD && sessionStorage.getItem("dcscope-reloaded") !== v){ sessionStorage.setItem("dcscope-reloaded", v); if (window.dcKeepOpen) window.dcKeepOpen(); var u = new URL(location.href); u.searchParams.set("v", v); location.replace(u.toString()); } }).catch(function(){}); } catch(e){}
 try { fetch(SENTIMENT, {mode:"no-cors"}).then(function(){ LIVE = true; $("main").removeAttribute("data-shown"); render(); }).catch(function(){}); } catch(e){}

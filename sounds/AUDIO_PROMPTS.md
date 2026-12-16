@@ -137,6 +137,14 @@ table's arrow plays a tone on each output in turn (440 Hz on 1 and 2, 70 Hz on 3
 low-pass is now two filters in a row, 24 dB per octave (`datacenter.lowpass.stages`), same cutoffs;
 (4) the sound the browser used to generate is no longer played at all where there are recordings.
 
+## Prompt 10 · 16 December 2026 · a level for each file, under the Sound button
+
+> can you add a drop down menu under sond-off that can we change the gain for each inidifivial audio file and save those values locally, so if we click on school we can change the gain, same as the data center
+
+Applied as: under the table's bar there is a drop-down with the six recordings (data center, school,
+Costco, retirement, residential, road) and one slider, −24 to +6 dB, for the one chosen. The values
+are kept in the browser of that computer (with the rest of the page's state) and come back on reload.
+
 ---
 
 ## How the prompts were applied
